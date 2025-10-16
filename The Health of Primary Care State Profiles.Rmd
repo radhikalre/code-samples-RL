@@ -1,0 +1,2704 @@
+---
+title: "The Health of Primary Care State Profiles"
+author: "Radhika Laddha"
+date: "2023-12-13"
+output: html_document
+---
+
+## R Markdown
+````{r}
+install.packages("readr")
+install.packages("readxl")
+install.packages("tidyverse")
+install.packages("tidyr")
+install.packages("foreign")
+install.packages("haven")
+install.packages("ggplot2")
+install.packages("MASS")
+install.packages("dplyr")
+install.packages("readr")
+install.packages("data.table")
+install.packages("hrbrthemes")
+install.packages("viridis")
+install.packages("insight")
+install.packages("gridExtra")
+install.packages("grid")
+install.packages("forcats")
+install.packages("ggprism")
+install.packages("reshape2")
+install.packages("stringr")
+install.packages("ggsci")
+install.packages("ggthemes")
+install.packages("scico")
+install.packages("rio")
+install.packages("ggalt")
+install.packages("plotly")
+install.packages("ggh4x")
+install.packages("MASS")
+install.packages("webshot")
+install.packages("plotly")
+install.packages("sjPlot")
+install.packages("svglite")
+install.packages("rjson")
+install.packages("showtext")
+install.packages("cowplot")
+```
+
+```{r}
+library(readr)
+library(readxl)
+library(ggplot2)
+library(tidyverse)
+library(tidyr)
+library(foreign)
+library(haven)
+library(dplyr)
+library(data.table)
+library(viridis)
+library(gridExtra)
+library(grid)
+library(forcats)
+#library(ggprism)
+library(reshape2)
+library(stringr)
+library(ggsci)
+library(ggthemes)
+#library(scico)
+library(rio)
+library(ggalt)
+library(plotly)
+#library(ggh4x)
+library(MASS)
+library(webshot)
+library(plotly)
+library(sjPlot)
+library(svglite)
+library(rjson)
+library(extrafont)
+library(cowplot)
+library(showtext)
+library(sysfonts)
+```
+
+##3_13 version data as proxy for 11_11 version data
+```{r}
+#pc_scorecard_estimates_wireframe_3_13 <- import("K:/RGCwork/PC_scorecard/State Fact Sheets/2023-11-11-Estimates_PC_Scorecard.xlsx")
+
+
+#pc_scorecard_estimates_wireframe_3_13 <- import("K:/RGCwork/Y2 Scorecard/Stata/stable/Final Measures_Y2 (Long Format).xlsx")
+pc_scorecard_estimates_wireframe_3_13 <- import("C:/data/R/RGC-AAFP/Health of Primary Care State Fact Sheets/wireframe/Final Measures_Y2 (Long Format).xlsx")
+```
+
+##getting original column names of the data 
+```{r}
+colnames(pc_scorecard_estimates_wireframe_3_13)
+```
+
+##rename columns of the data
+```{r}
+names(pc_scorecard_estimates_wireframe_3_13)[1] <- "category"
+names(pc_scorecard_estimates_wireframe_3_13)[2] <- "indicator"
+names(pc_scorecard_estimates_wireframe_3_13)[3] <- "category_indicator"
+names(pc_scorecard_estimates_wireframe_3_13)[4] <- "subindicator"
+names(pc_scorecard_estimates_wireframe_3_13)[5] <- "geography"
+names(pc_scorecard_estimates_wireframe_3_13)[6] <- "state"
+names(pc_scorecard_estimates_wireframe_3_13)[7] <- "state_fips"
+names(pc_scorecard_estimates_wireframe_3_13)[8] <- "year"
+#names(pc_scorecard_estimates_wireframe_3_13)[9] <- "year_flag"
+names(pc_scorecard_estimates_wireframe_3_13)[9] <- "state_value"
+#names(pc_scorecard_estimates_wireframe_3_13)[11] <- "state_label"
+names(pc_scorecard_estimates_wireframe_3_13)[10] <- "unit"
+#names(pc_scorecard_estimates_wireframe_3_13)[13] <- "st_usps"
+```
+
+```{r}
+#pc_scorecard_estimates_wireframe_3_13 = subset(pc_scorecard_estimates_wireframe_3_13, select = -c(st_usps))
+```
+
+##updated columns names of the data
+```{r}
+colnames(pc_scorecard_estimates_wireframe_3_13)
+```
+############################## - changing all variables which have char, substring of "NA" to reflect actual NA values
+
+##for category:
+```{r}
+pc_scorecard_estimates_wireframe_3_13$category[pc_scorecard_estimates_wireframe_3_13$category == 'NA'] <- NA
+```
+
+##for indicator:
+```{r}
+pc_scorecard_estimates_wireframe_3_13$indicator[pc_scorecard_estimates_wireframe_3_13$indicator == 'NA'] <- NA
+```
+
+##for category_indicator:
+```{r}
+pc_scorecard_estimates_wireframe_3_13$category_indicator[pc_scorecard_estimates_wireframe_3_13$category_indicator == 'NA'] <- NA
+pc_scorecard_estimates_wireframe_3_13$category_indicator[pc_scorecard_estimates_wireframe_3_13$subindicator == 'All'] <- '3-2-A'
+pc_scorecard_estimates_wireframe_3_13$category_indicator[pc_scorecard_estimates_wireframe_3_13$subindicator == 'Physicians'] <- '3-2-M'
+pc_scorecard_estimates_wireframe_3_13$category_indicator[pc_scorecard_estimates_wireframe_3_13$subindicator == 'Nurse Practitioners'] <- '3-2-N'
+pc_scorecard_estimates_wireframe_3_13$category_indicator[pc_scorecard_estimates_wireframe_3_13$subindicator == 'Physician Assistants'] <- '3-2-P'
+```
+
+##for subindicator:
+```{r}
+pc_scorecard_estimates_wireframe_3_13$subindicator[pc_scorecard_estimates_wireframe_3_13$subindicator == 'NA'] <- NA
+```
+
+##for geography:
+```{r}
+pc_scorecard_estimates_wireframe_3_13$geography[pc_scorecard_estimates_wireframe_3_13$geography == 'NA'] <- NA
+```
+
+##for state:
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$state == 'NA'] <- NA
+```
+
+##for state fips: 
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$state_fips == 'NA'] <- NA
+```
+
+##for year:
+```{r}
+pc_scorecard_estimates_wireframe_3_13$year[pc_scorecard_estimates_wireframe_3_13$year == 'NA'] <- NA
+```
+
+##for year_flag:
+```{r}
+#pc_scorecard_estimates_wireframe_3_13$year_flag[pc_scorecard_estimates_wireframe_3_13$year_flag == 'NA'] <- NA
+```
+
+##for value:
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state_value[pc_scorecard_estimates_wireframe_3_13$state_value == 'NA'] <- NA
+```
+
+##for label:
+```{r}
+#pc_scorecard_estimates_wireframe_3_13$state_label[pc_scorecard_estimates_wireframe_3_13$state_label == 'NA'] <- NA
+```
+
+##for unit:
+```{r}
+pc_scorecard_estimates_wireframe_3_13$unit[pc_scorecard_estimates_wireframe_3_13$unit == 'NA'] <- NA
+```
+
+############################# - doing cross tabs to see if there are NA's present in each variable. Some of the variables that I'm performing cross tabs on are meaningless
+
+##cross tabulation of category categories
+```{r}
+category_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+  count(category) %>%
+  mutate(category_freq = n/sum(n))
+
+print(category_categories)
+```
+
+##cross tabulation of indicator categories
+```{r}
+indicator_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+  count(indicator) %>%
+  mutate(indicator_freq = n/sum(n))
+
+print(indicator_categories)
+```
+
+##cross tab of category_indicator categories
+```{r}
+category_indicator_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+  count(category_indicator) %>%
+  mutate(category_indicator_freq = n/sum(n))
+
+View(category_indicator_categories)
+```
+
+##cross tab of subindicator categories
+```{r}
+subindicator_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+  count(subindicator) %>%
+  mutate(subindicator_freq = n/sum(n))
+
+print(subindicator_categories)
+```
+
+##cross tab of geography categories
+```{r}
+geography_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+  count(geography) %>%
+  mutate(geography_freq = n/sum(n))
+
+View(geography_categories)
+```
+
+##cross tab of state categories
+```{r}
+state_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+  count(state) %>%
+  mutate(state_freq = n/sum(n))
+
+print(state_categories)
+```
+
+##cross tab of state fips categories 
+```{r}
+state_fips_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+  count(state_fips) %>%
+  mutate(state_fips_freq = n/sum(n))
+
+print(state_fips_categories)
+```
+
+##cross tab of year categories
+```{r}
+year_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+  count(year) %>%
+  mutate(year_freq = n/sum(n))
+
+print(year_categories)
+```
+
+
+##cross tab of value categories
+```{r}
+state_value_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+  count(state_value) %>%
+  mutate(state_value_freq = n/sum(n))
+
+View(state_value_categories)
+```
+
+##cross tab of label categories
+```{r}
+#state_label_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+#  count(state_label) %>%
+#  mutate(state_label_freq = n/sum(n))
+
+#View(state_label_categories)
+```
+
+##cross tab of unit categories
+```{r}
+unit_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+  count(unit) %>%
+  mutate(unit_freq = n/sum(n))
+
+print(unit_categories)
+```
+
+##for 51 states
+## on the first line, recoding st from stfips for each state - this issue occurs in measure 3-2 where the st is fips code instead of abbreviation 
+## on the second line, recoding st fips to reflect actual value instead of it being NA - this issue occurs in measure 5-1 where stfips code is missing and NA
+
+
+##Alaska
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Alaska' & pc_scorecard_estimates_wireframe_3_13$state_fips == '02'] <- 'AK'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Alaska' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '02'
+```
+
+##Alabama
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Alabama' & pc_scorecard_estimates_wireframe_3_13$state_fips == '01'] <- 'AL'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Alabama' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '01'
+```
+
+##Arkansas
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Arkansas' & pc_scorecard_estimates_wireframe_3_13$state_fips == '05'] <- 'AR'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Arkansas' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '05'
+```
+
+##Arizona
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Arizona' & pc_scorecard_estimates_wireframe_3_13$state_fips == '04'] <- 'AZ'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Arizona' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '04'
+```
+
+##California
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'California' & pc_scorecard_estimates_wireframe_3_13$state_fips == '06'] <- 'CA'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'California' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '06'
+```
+
+##Colorado
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Colorado' & pc_scorecard_estimates_wireframe_3_13$state_fips == '08'] <- 'CO'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Colorado' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '08'
+```
+
+##Connecticut
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Connecticut' & pc_scorecard_estimates_wireframe_3_13$state_fips == '09'] <- 'CT'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Connecticut' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '09'
+```
+
+##DC
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'District of Columbia' & pc_scorecard_estimates_wireframe_3_13$state_fips == '11'] <- 'DC'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'District of Columbia' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '11'
+```
+
+##Delaware
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Delaware' & pc_scorecard_estimates_wireframe_3_13$state_fips == '10'] <- 'DE'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Delaware' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '10'
+```
+
+##Florida
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Florida' & pc_scorecard_estimates_wireframe_3_13$state_fips == '12'] <- 'FL'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Florida' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '12'
+```
+
+##Georgia
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Georgia' & pc_scorecard_estimates_wireframe_3_13$state_fips == '13'] <- 'GA'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Georgia' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '13'
+```
+
+##Hawaii
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Hawaii' & pc_scorecard_estimates_wireframe_3_13$state_fips == '15'] <- 'HI'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Hawaii' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '15'
+```
+
+##Iowa
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Iowa' & pc_scorecard_estimates_wireframe_3_13$state_fips == '19'] <- 'IA'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Iowa' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '19'
+```
+
+##Idaho
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Idaho' & pc_scorecard_estimates_wireframe_3_13$state_fips == '16'] <- 'ID'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Idaho' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '16'
+```
+
+##Illinois
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Illinois' & pc_scorecard_estimates_wireframe_3_13$state_fips == '17'] <- 'IL'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Illinois' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '17'
+```
+
+##Indiana
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Indiana' & pc_scorecard_estimates_wireframe_3_13$state_fips == '18'] <- 'IN'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Indiana' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '18'
+```
+
+##Kansas
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Kansas' & pc_scorecard_estimates_wireframe_3_13$state_fips == '20'] <- 'KS'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Kansas' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '20'
+```
+
+##Kentucky
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Kentucky' & pc_scorecard_estimates_wireframe_3_13$state_fips == '21'] <- 'KY'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Kentucky' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '21'
+```
+
+##Louisiana
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Louisiana' & pc_scorecard_estimates_wireframe_3_13$state_fips == '22'] <- 'LA'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Louisiana' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '22'
+```
+
+##Massachusetts
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Massachusetts' & pc_scorecard_estimates_wireframe_3_13$state_fips == '25'] <- 'MA'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Massachusetts' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '25'
+```
+
+##Maryland
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Maryland' & pc_scorecard_estimates_wireframe_3_13$state_fips == '24'] <- 'MD'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Maryland' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '24'
+```
+
+##Maine
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Maine' & pc_scorecard_estimates_wireframe_3_13$state_fips == '23'] <- 'ME'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Maine' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '23'
+```
+
+##Michigan
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Michigan' & pc_scorecard_estimates_wireframe_3_13$state_fips == '26'] <- 'MI'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Michigan' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '26'
+```
+
+##Minnesota
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Minnesota' & pc_scorecard_estimates_wireframe_3_13$state_fips == '27'] <- 'MN'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Minnesota' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '27'
+```
+
+##Missouri
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Missouri' & pc_scorecard_estimates_wireframe_3_13$state_fips == '29'] <- 'MO'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Missouri' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '29'
+```
+
+##Mississippi
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Mississippi' & pc_scorecard_estimates_wireframe_3_13$state_fips == '28'] <- 'MS'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Mississippi' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '28'
+```
+
+##Montana
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Montana' & pc_scorecard_estimates_wireframe_3_13$state_fips == '30'] <- 'MT'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Montana' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '30'
+```
+
+##North Carolina
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'North Carolina' & pc_scorecard_estimates_wireframe_3_13$state_fips == '37'] <- 'NC'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'North Carolina' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '37'
+```
+
+##North Dakota
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'North Dakota' & pc_scorecard_estimates_wireframe_3_13$state_fips == '38'] <- 'ND'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'North Dakota' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '38'
+```
+
+##Nebraska
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Nebraska' & pc_scorecard_estimates_wireframe_3_13$state_fips == '31'] <- 'NE'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Nebraska' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '31'
+```
+
+##New Hampshire
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'New Hampshire' & pc_scorecard_estimates_wireframe_3_13$state_fips == '33'] <- 'NH'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'New Hampshire' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '33'
+```
+
+##New Jersey
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'New Jersey' & pc_scorecard_estimates_wireframe_3_13$state_fips == '34'] <- 'NJ'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'New Jersey' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '34'
+```
+
+##New Mexico
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'New Mexico' & pc_scorecard_estimates_wireframe_3_13$state_fips == '35'] <- 'NM'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'New Mexico' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '35'
+```
+
+##Nevada
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Nevada' & pc_scorecard_estimates_wireframe_3_13$state_fips == '32'] <- 'NV'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Nevada' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '32'
+```
+
+##New York
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'New York' & pc_scorecard_estimates_wireframe_3_13$state_fips == '36'] <- 'NY'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'New York' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '36'
+```
+
+##Ohio
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Ohio' & pc_scorecard_estimates_wireframe_3_13$state_fips == '39'] <- 'OH'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Ohio' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '39'
+```
+
+##Oklahoma
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Oklahoma' & pc_scorecard_estimates_wireframe_3_13$state_fips == '40'] <- 'OK'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Oklahoma' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '40'
+```
+
+##Oregon
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Oregon' & pc_scorecard_estimates_wireframe_3_13$state_fips == '41'] <- 'OR'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Oregon' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '41'
+```
+
+##Pennsylvania
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Pennsylvania' & pc_scorecard_estimates_wireframe_3_13$state_fips == '42'] <- 'PA'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Pennsylvania' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '42'
+```
+
+##Rhode Island
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Rhode Island' & pc_scorecard_estimates_wireframe_3_13$state_fips == '44'] <- 'RI'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Rhode Island' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '44'
+```
+
+##South Carolina
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'South Carolina' & pc_scorecard_estimates_wireframe_3_13$state_fips == '45'] <- 'SC'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'South Carolina' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '45'
+```
+
+##South Dakota
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'South Dakota' & pc_scorecard_estimates_wireframe_3_13$state_fips == '46'] <- 'SD'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'South Dakota' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '46'
+```
+
+##Tennessee
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Tennessee' & pc_scorecard_estimates_wireframe_3_13$state_fips == '47'] <- 'TN'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Tennessee' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '47'
+```
+
+##Texas
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Texas' & pc_scorecard_estimates_wireframe_3_13$state_fips == '48'] <- 'TX'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Texas' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '48'
+```
+
+##Utah
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Utah' & pc_scorecard_estimates_wireframe_3_13$state_fips == '49'] <- 'UT'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Utah' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '49'
+```
+
+##Virginia
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Virginia' & pc_scorecard_estimates_wireframe_3_13$state_fips == '51'] <- 'VA'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Virginia' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '51'
+```
+
+##Vermont
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Vermont' & pc_scorecard_estimates_wireframe_3_13$state_fips == '50'] <- 'VT'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Vermont' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '50'
+```
+
+##Washington
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Washington' & pc_scorecard_estimates_wireframe_3_13$state_fips == '53'] <- 'WA'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Washington' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '53'
+```
+
+##Wisconsin
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Wisconsin' & pc_scorecard_estimates_wireframe_3_13$state_fips == '55'] <- 'WI'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Wisconsin' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '55'
+```
+
+##West Virginia
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'West Virginia' & pc_scorecard_estimates_wireframe_3_13$state_fips == '54'] <- 'WV'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'West Virginia' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '54'
+```
+
+##Wyoming
+```{r}
+pc_scorecard_estimates_wireframe_3_13$state[pc_scorecard_estimates_wireframe_3_13$geography == 'Wyoming' & pc_scorecard_estimates_wireframe_3_13$state_fips == '56'] <- 'WY'
+pc_scorecard_estimates_wireframe_3_13$state_fips[pc_scorecard_estimates_wireframe_3_13$geography == 'Wyoming' & is.na(pc_scorecard_estimates_wireframe_3_13$state_fips)] <- '56'
+```
+
+############################# - running cross tabs of state and state fips after recoding
+##cross tab of state categories
+```{r}
+state_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+  count(state) %>%
+  mutate(state_freq = n/sum(n))
+
+print(state_categories)
+```
+
+##cross tab of state fips categories 
+```{r}
+state_fips_categories <- pc_scorecard_estimates_wireframe_3_13 %>% 
+  count(state_fips) %>%
+  mutate(state_fips_freq = n/sum(n))
+
+print(state_fips_categories)
+```
+
+##determing class of each variable and then changing it
+```{r}
+str(pc_scorecard_estimates_wireframe_3_13)
+```
+changing class of value and label variables to reflect their correct class 
+##value
+```{r}
+##value
+pc_scorecard_estimates_wireframe_3_13$state_value = as.double(pc_scorecard_estimates_wireframe_3_13$state_value)
+```
+
+##label
+```{r}
+#pc_scorecard_estimates_wireframe_3_13$state_label = as.double(pc_scorecard_estimates_wireframe_3_13$state_label)
+```
+
+####################################################### - By state: 51 states
+##Filtering data for US
+
+```{r}
+US_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'US')
+US_11_11$average <- "national"
+US_11_11 <- subset(US_11_11, US_11_11$category_indicator != '1-4')
+#US_11_11 <- tibble::rowid_to_column(US_11_11, "index")
+names(US_11_11)[9] <- "value"
+names(US_11_11)[11] <- "average"
+##already in excel took out data from 2010 - 2014  using MEPS measures since the range of years for data availability is different at state level (2015 - 2020) instead of at national level (2010 - 2020)
+```
+
+##C:\Windows\Fonts\WINGDNG3.TTF => C:/Users/rladdha/OneDrive - AAFP/Documents/R/win-library/4.1/extrafontdb/metrics/WINGDNG3
+```{r}
+#tempdir_path <- "C:/Users/rladdha/OneDrive - AAFP/Documents"
+#tempdir(tempdir_path)
+#showtext_opts(dpi = 96, tempdir = "C:/Users/rladdha/OneDrive - AAFP/Documents")
+
+
+
+##to add barlow font to library
+#font_add_google("Barlow")
+```
+
+##############################################################
+****** Copy and paste one state code from All States .Rmd ino this file to run and produce plot for that state. Only do it for one state at a time... 
+
+##Filtering data for Alaska
+```{r}
+AK_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'AK')
+AK_11_11$average <- "state"
+names(AK_11_11)[9] <- "value"
+names(AK_11_11)[11] <- "average"
+AK_US_11_11 <- rbind(AK_11_11, US_11_11)
+```
+
+##Filtering data for Alabama
+```{r}
+AL_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'AL')
+AL_11_11$average <- "state"
+names(AL_11_11)[9] <- "value"
+names(AL_11_11)[11] <- "average"
+AL_US_11_11 <- rbind(AL_11_11, US_11_11)
+```
+
+##Filtering data for Arkansas
+```{r}
+AR_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'AR')
+AR_11_11$average <- "state"
+names(AR_11_11)[9] <- "value"
+names(AR_11_11)[11] <- "average"
+AR_US_11_11 <- rbind(AR_11_11, US_11_11)
+```
+
+##Filtering data for Arizona
+```{r}
+AZ_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'AZ')
+AZ_11_11$average <- "state"
+names(AZ_11_11)[9] <- "value"
+names(AZ_11_11)[11] <- "average"
+AZ_US_11_11 <- rbind(AZ_11_11, US_11_11)
+```
+
+##Filtering data for California
+```{r}
+CA_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'CA')
+CA_11_11$average <- "state"
+names(CA_11_11)[9] <- "value"
+names(CA_11_11)[11] <- "average"
+CA_US_11_11 <- rbind(CA_11_11, US_11_11)
+```
+
+```{r}
+CA_US_11_11_cat_ind_narrow <- filter(CA_US_11_11, category == 1 & grepl("Narrow Definition of PCP", subindicator))
+
+## Recoding objectives and measures
+CA_US_11_11_cat_ind_narrow$category_indicator <- recode(CA_US_11_11_cat_ind_narrow$category_indicator, `1-0-N` = "All Insurance Types", `1-1-N` = "Commercial", `1-2-N` = "Medicare", `1-3-N` = "Medicaid")
+
+CA_8_8_cat_ind_narrow_plot <- 
+  ggplot(CA_US_11_11_cat_ind_narrow, aes(x = year,
+                            y = value,
+                            color = category_indicator,
+                            fill = category_indicator,
+                            shape = average, 
+                            linetype = average,
+                            alpha = average,
+                            size = average)) +
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+    scale_colour_manual(values = c("All Insurance Types" = "#005A9E", "Commercial" = "#009566", "Medicaid" = "#636466", "Medicare" = "#ECC857"), 
+                       guide = "none") +
+    scale_linetype_manual(values = c(state = "solid", national = "dotted"),
+                       guide = "none") +
+    scale_shape_manual(values = c(national = 14, state = 21),
+                       guide = "none") + 
+    scale_fill_manual(values = c("All Insurance Types" = "#005A9E", "Commercial" = "#009566", "Medicaid" = "#636466", "Medicare" = "#ECC857"), 
+                       guide = "none") +
+    scale_alpha_manual(values = c(national = 0.4, state = 0.9),
+                        guide = "none") + 
+    scale_size_manual(values= c(2.5, 2.5, 2.5, 2.5)) +
+  scale_x_discrete(limit = c(2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021)) +
+  scale_y_continuous(limits = c(0, 30), breaks = seq(0, 30, by = 5)) +
+  theme_igray() +
+  #ggtitle("Primary Care Spending (Narrow Defintion) in California (2015-2020)") +
+  labs(y = "Percentage of Total Healthcare Expenditures", x = "Year") +
+  theme(text = element_text(family = "Helvetica"),
+        axis.title.x = element_text(colour = "#636567"),
+        axis.title.y = element_text(colour = "#636567"),
+        axis.text.x = element_text(angle = 90, colour = "#636567"),
+        axis.text.y = element_text(colour = "#636567"),
+        axis.line = element_line(colour = "gray",
+                                 size = 1, linetype = "solid"),
+        plot.title = element_text(hjust = 0.5, colour = "black", size = 12, vjust = 2),
+        legend.position = "none",
+        legend.title = element_blank(),
+        legend.key = element_rect(fill = "transparent"),
+        #axis.title.y = element_text(size = 11),
+        panel.spacing = unit(0.15, "lines"),
+        strip.text.x = element_text(size = 9.5, face = "bold"),
+        plot.background = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        axis.ticks = element_line(colour = "gray90"),
+        panel.border = element_rect(colour = "gray90", fill = NA),
+        panel.background = element_rect(fill = "white"),
+        strip.background = element_rect(fill= "#005A9E", colour="#005A9E", size=0.5),
+        strip.text = element_text(colour = "white", face="bold", size=rel(0.8), margin = margin(3, 0, 3, 0))
+        ) +
+  facet_grid(cols = vars(category_indicator))
+
+CA_8_8_cat_ind_narrow_plotly <- ggplotly(CA_8_8_cat_ind_narrow_plot) %>%
+  layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 25, l = 40, r = 5)) %>%
+  config(
+    toImageButtonOptions = list(
+      format = "svg",
+      filename = "CA - Figure 1, Financing (Narrow)",
+      width = 1000,
+      height = 500
+    )
+  )
+CA_8_8_cat_ind_narrow_plotly
+```
+
+```{r}
+CA_US_11_11_cat_ind_broad <- filter(CA_US_11_11, category == 1 & grepl("Broad Definition of PCP", subindicator))
+
+## Recoding objectives and measures
+CA_US_11_11_cat_ind_broad$category_indicator <- recode(CA_US_11_11_cat_ind_broad$category_indicator, `1-0-B` = "All Insurance Types", `1-1-B` = "Commercial", `1-2-B` = "Medicare", `1-3-B` = "Medicaid")
+
+CA_8_8_cat_ind_broad_plot <- 
+  ggplot(CA_US_11_11_cat_ind_broad, aes(x = year,
+                            y = value,
+                            color = category_indicator,
+                            fill = category_indicator,
+                            shape = average, 
+                            linetype = average,
+                            alpha = average,
+                            size = average)) +
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+  #geom_area(alpha = 0.4) +
+    scale_color_manual(values = c("All Insurance Types" = "#005A9E", "Commercial" = "#009566", "Medicaid" = "#636466", "Medicare" = "#ECC857"), 
+                       guide = "none") +
+    scale_linetype_manual(values = c(state = "solid", national = "dotted"),
+                       guide = "none") +
+    scale_shape_manual(values = c(national = 14, state = 21),
+                       guide = "none") + 
+    scale_fill_manual(values = c("All Insurance Types" = "#005A9E", "Commercial" = "#009566", "Medicaid" = "#636466", "Medicare" = "#ECC857"), 
+                       guide = "none") +
+    scale_alpha_manual(values = c(national = 0.4, state = 0.9),
+                       guide = "none") + 
+    scale_size_manual(values= c(2.5, 2.5, 2.5, 2.5)) +
+  scale_x_discrete(limit = c(2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021)) +
+  scale_y_continuous(limits = c(0, 30), breaks = seq(0, 30, by = 5)) +
+  theme_igray() +
+  #ggtitle("Primary Care Spending (Broad Defintion) in California (2015-2020)") +
+  labs(y = "Percentage of Total Healthcare Expenditures", x = "Year") +
+  theme(text = element_text(family = "Helvetica"),
+        axis.title.x = element_text(colour = "#636567"),
+        axis.title.y = element_text(colour = "#636567"),
+        axis.text.x = element_text(angle = 90, colour = "#636567"),
+        axis.text.y = element_text(colour = "#636567"),
+        axis.line = element_line(colour = "gray",
+                                 size = 1, linetype = "solid"),
+        plot.title = element_text(hjust = 0.5, colour = "black", size = 12, vjust = 2),
+        legend.position = "none",
+        legend.title = element_blank(),
+        legend.key = element_rect(fill = "transparent"),
+        #axis.title.y = element_text(size = 11),
+        panel.spacing = unit(0.15, "lines"),
+        strip.text.x = element_text(size = 9.5, face = "bold"),
+        plot.background = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        axis.ticks = element_line(colour = "gray90"),
+        panel.border = element_rect(colour = "gray90", fill = NA),
+        panel.background = element_rect(fill = "white"),
+        strip.background = element_rect(fill= "#005A9E", colour="#005A9E", size=0.5),
+        strip.text = element_text(colour = "white", face="bold", size=rel(0.8), margin = margin(3, 0, 3, 0))
+        ) +
+  facet_grid(cols = vars(category_indicator))
+
+ggplotly(CA_8_8_cat_ind_broad_plot) %>%
+  layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 25, l = 40, r = 5)) %>%
+  config(
+    toImageButtonOptions = list(
+      format = "svg",
+      filename = "CA - Figure 2, Financing (Broad)",
+      width = 1000,
+      height = 500
+    )
+  )
+```
+
+```{r}
+CA_11_11_cat_ind_usc <- filter(CA_US_11_11, category_indicator == "2-1" | category_indicator == "2-2")
+
+## Recoding objectives and measures
+CA_11_11_cat_ind_usc$category_indicator <- recode(CA_11_11_cat_ind_usc$category_indicator, `2-1` = "Adults", 
+                                               `2-2` = "Children")
+summary(CA_11_11_cat_ind_usc$category_indicator)
+```
+
+```{r}
+CA_11_11_cat_ind_usc_plot <-
+  ggplot(CA_11_11_cat_ind_usc, aes(x = year, 
+                             y = value, 
+                             color = category_indicator, 
+                             linetype = average, 
+                             shape = average, 
+                             fill = category_indicator,
+                             alpha = average)) +  
+    geom_line(size = 1) +
+    geom_point(size = 3) +
+    scale_x_discrete(limit = c(2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021)) +
+    scale_y_continuous(limits = c(0, 50), breaks = seq(0, 50, by = 5)) +
+    #geom_text(aes(label = round(value, 1)), color = "white", size = 2,
+    #          vjust = "inward", hjust = "inward",
+    #          show.legend = FALSE) +
+    scale_color_manual(values = c(Children = "#005A9E", Adults = "#009566"), 
+                       guide = "none") +
+    scale_linetype_manual(values = c(state = "solid", national = "dotted"),
+                          guide = "none") +
+    scale_shape_manual(values = c(state = 21, national = 14),
+                       guide = "none") + 
+    scale_fill_manual(values = c(Children = "#005A9E", Adults = "#009566"),
+                      guide = "none") +
+    scale_alpha_manual(values = c(national = 0.4, state = 0.9),
+                        guide = "none") + 
+    theme_igray()+
+    #ggtitle("Percentage of Population in California without a Usual Source of Care (2015-2020)") +
+    labs(y = "Percentage of Population with No USC", x = "Year") +
+    guides(fill=guide_legend(title="")) +
+      theme(text = element_text(family = "Helvetica"),
+            axis.title.x = element_text(colour = "#636567"),
+            axis.title.y = element_text(colour = "#636567"),
+            axis.text.x = element_text(colour = "#636567"),
+            axis.text.y = element_text(colour = "#636567"),
+            axis.line = element_line(colour = "gray",
+                                   size = 1, linetype = "solid"),
+            legend.position = "none",
+            legend.title = element_blank(),
+            legend.key = element_rect(fill = "transparent"),
+            strip.background = element_blank(),
+            plot.background = element_blank(),
+            panel.grid.major.x = element_blank(),
+            panel.grid.minor.x = element_blank(),
+            axis.ticks = element_line(colour = "gray90"),
+            panel.border = element_rect(colour = "gray90", fill = NA),
+            panel.background = element_rect(fill = "white"))
+
+ggplotly(CA_11_11_cat_ind_usc_plot) %>% 
+  #layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 10, l = 55)) %>%
+  layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 5, l = 60, r = 5)) %>%
+    config(toImageButtonOptions = list(
+      format = "svg",
+      filename = "CA - Figure 3, Access (USC)",
+      width = 1000,
+      height = 500
+    )
+  )
+```
+
+```{r}
+CA_11_11_cat_ind_mua <- filter(CA_US_11_11, category_indicator == "2-3" | category_indicator == "2-4")
+
+## Recoding objectives and measures
+CA_11_11_cat_ind_mua$category_indicator <- recode(CA_11_11_cat_ind_mua$category_indicator, `2-3` = "Low SDI", 
+                                               `2-4` = "High SDI")
+summary(CA_11_11_cat_ind_mua$category_indicator)
+```
+
+```{r}
+CA_11_11_cat_ind_mua_dumbbell <- filter(CA_11_11_cat_ind_mua, category_indicator == "High SDI")
+CA_11_11_cat_ind_non_mua_dumbbell <- filter(CA_11_11_cat_ind_mua, category_indicator == "Low SDI")
+```
+
+```{r}
+CA_11_11_cat_ind_high_sdi_dumbbell <- filter(CA_11_11_cat_ind_mua, category_indicator == "High SDI" & state == "CA")
+CA_11_11_cat_ind_low_sdi_dumbbell <- filter(CA_11_11_cat_ind_mua, category_indicator == "Low SDI" & state == "CA")
+
+names(CA_11_11_cat_ind_high_sdi_dumbbell)[9] <- "high_sdi_value"
+names(CA_11_11_cat_ind_low_sdi_dumbbell)[9] <- "low_sdi_value"
+```
+
+
+```{r}
+CA_11_11_cat_ind_high_sdi_dumbbell <- tibble::rowid_to_column(CA_11_11_cat_ind_high_sdi_dumbbell, "index")
+CA_11_11_cat_ind_high_sdi_dumbbell <- subset(CA_11_11_cat_ind_high_sdi_dumbbell, select = -c(average))
+
+CA_11_11_cat_ind_low_sdi_dumbbell <- tibble::rowid_to_column(CA_11_11_cat_ind_low_sdi_dumbbell, "index")
+CA_11_11_cat_ind_low_sdi_dumbbell <- subset(CA_11_11_cat_ind_low_sdi_dumbbell, select = -c(average))
+
+CA_11_11_cat_ind_sdi_dumbbell <- merge(x = CA_11_11_cat_ind_high_sdi_dumbbell, y = CA_11_11_cat_ind_low_sdi_dumbbell[ , c("index", "low_sdi_value")], by = "index", all.x=TRUE)
+
+CA_11_11_cat_ind_sdi_dumbbell <- CA_11_11_cat_ind_sdi_dumbbell %>% relocate(high_sdi_value, .after = low_sdi_value)
+```
+
+```{r}
+CA_US_11_11_cat_ind_high_sdi_dumbbell <- filter(CA_11_11_cat_ind_mua, category_indicator == "High SDI")
+CA_US_11_11_cat_ind_low_sdi_dumbbell <- filter(CA_11_11_cat_ind_mua, category_indicator == "Low SDI")
+
+names(CA_US_11_11_cat_ind_high_sdi_dumbbell)[9] <- "high_sdi_value"
+names(CA_US_11_11_cat_ind_low_sdi_dumbbell)[9] <- "low_sdi_value"
+```
+
+```{r}
+CA_US_11_11_cat_ind_high_sdi_dumbbell <- tibble::rowid_to_column(CA_US_11_11_cat_ind_high_sdi_dumbbell, "index")
+CA_US_11_11_cat_ind_high_sdi_dumbbell <- subset(CA_US_11_11_cat_ind_high_sdi_dumbbell, select = -c(average))
+
+CA_US_11_11_cat_ind_low_sdi_dumbbell <- tibble::rowid_to_column(CA_US_11_11_cat_ind_low_sdi_dumbbell, "index")
+CA_US_11_11_cat_ind_low_sdi_dumbbell <- subset(CA_US_11_11_cat_ind_low_sdi_dumbbell, select = -c(average))
+
+CA_US_11_11_cat_ind_sdi_dumbbell <- merge(x = CA_US_11_11_cat_ind_high_sdi_dumbbell, y = CA_US_11_11_cat_ind_low_sdi_dumbbell[ , c("index", "low_sdi_value")], by = "index", all.x=TRUE)
+
+CA_US_11_11_cat_ind_sdi_dumbbell <- CA_US_11_11_cat_ind_sdi_dumbbell %>% relocate(high_sdi_value, .after = low_sdi_value)
+```
+
+```{r}
+CA_US_11_11_cat_ind_mua_state_line_plot <- 
+  ggplot(CA_US_11_11_cat_ind_sdi_dumbbell, aes(x = year),
+         shape = geography) + 
+    geom_ribbon(data = CA_US_11_11_cat_ind_sdi_dumbbell[CA_US_11_11_cat_ind_sdi_dumbbell$low_sdi_value > CA_US_11_11_cat_ind_sdi_dumbbell$high_sdi_value, ], aes(x = year, ymin = low_sdi_value, ymax = high_sdi_value), fill="darkred", alpha = 0.225) +
+    geom_ribbon(data = CA_US_11_11_cat_ind_sdi_dumbbell[CA_US_11_11_cat_ind_sdi_dumbbell$low_sdi_value < CA_US_11_11_cat_ind_sdi_dumbbell$high_sdi_value, ], aes(x = year, ymin = low_sdi_value, ymax = high_sdi_value), fill="#009566", alpha = 0.225) + 
+    geom_line(aes(y = low_sdi_value), size = 1, color = "#009566") +
+    geom_point(aes(y = low_sdi_value), color = "#009566", size = 3) +
+    geom_line(aes(y = high_sdi_value), size = 1, color = "darkred") +
+    geom_point(aes(y = high_sdi_value), color = "darkred", size = 3) +
+    scale_x_discrete(limit = c(2016, 2017, 2018, 2019, 2020, 2021)) +
+    scale_y_continuous(limits = c(0, 300), breaks = seq(0, 300, by = 50)) +
+    scale_color_manual(values = c(`High SDI` = "darkred", `Low SDI` = "#009566"), 
+                       guide = "none") +
+    scale_fill_manual(values = c(`High SDI` = "darkred", `Low SDI` = "#009566"),
+                    guide = "none") +
+    scale_size_manual(values= c(2.5, 2.5, 2.5, 2.5)) +
+  theme_igray() +
+  #theme(axis.text.x = element_text(angle = 90)) + 
+  #ggtitle("Percentage of Primary Care Training (Narrow and Broad Definitions) in California (2013-2021)") +
+  labs(y = "Clinicians per 100,000", x = "Year") +
+  guides(fill=guide_legend(title="")) +
+  theme(text = element_text(family = "Helvetica"),
+        axis.title.x = element_text(colour = "#636567"),
+        axis.title.y = element_text(colour = "#636567"),
+        axis.text.x = element_text(angle = 90, colour = "#636567"),
+        axis.text.y = element_text(colour = "#636567"),
+        axis.line = element_line(colour = "gray",
+                                 size = 1, linetype = "solid"),
+        plot.title = element_text(hjust = 0.5, colour = "black", size = 12, vjust = 2),
+        legend.position = "none",
+        legend.title = element_blank(),
+        legend.key = element_rect(fill = "transparent"),
+        #axis.title.y = element_text(size = 11),
+        panel.spacing = unit(0.2, "lines"),
+        strip.text.x = element_text(size = 9.5, face = "bold"),
+        plot.background = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        axis.ticks = element_line(colour = "gray90"),
+        panel.border = element_rect(colour = "gray90", fill = NA),
+        panel.background = element_rect(fill = "white"),
+        strip.background = element_rect(fill= "#005A9E", colour="#005A9E", size=0.5),
+        strip.text = element_text(colour = "white", face="bold", size=rel(0.8), margin = margin(3, 0, 3, 0))
+       ) +
+   facet_grid(cols = vars(geography))
+
+CA_US_11_11_cat_ind_mua_state_line_plotly <- ggplotly(CA_US_11_11_cat_ind_mua_state_line_plot) %>%
+  layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 25, l = 50, r = 5)) %>%
+    config(toImageButtonOptions = list(
+      format = "svg",
+      filename = "CA - Figure 4, Access (SDI)",
+      width = 1000,
+      height = 500
+    )
+  )
+
+CA_US_11_11_cat_ind_mua_state_line_plotly
+```
+
+```{r}
+CA_11_11_cat_ind_wpc <- filter(CA_US_11_11, category_indicator == "3-2-A" | category_indicator == "3-2-M" | category_indicator == "3-2-N" | category_indicator == "3-2-P")
+
+CA_11_11_cat_ind_wpc$subindicator <- recode(CA_11_11_cat_ind_wpc$subindicator, `All` = "All Clinicians", `Nurse Practitioners` = "Nurse Practitioners", `Physician Assistants` = "Physician Assistants", `Physicians` = "Physicians")
+
+summary(CA_11_11_cat_ind_wpc$subindicator)
+```
+
+```{r}
+CA_8_8_cat_ind_wpc_bar_plot <-
+  ggplot(CA_11_11_cat_ind_wpc, aes(x = year, 
+                             y = value, 
+                             fill = subindicator,
+                             colour = average,
+                             alpha = average)) + 
+    facet_grid (. ~ subindicator) +
+    geom_bar(width = 0.8, stat = "identity", position = position_dodge()) +
+    #coord_flip() +
+    theme_igray() +
+    scale_fill_manual(values = c("All Clinicians" = "#005A9E", "Nurse Practitioners" = "#009566", "Physician Assistants" = "#636466", "Physicians" = "#ECC857"),
+                      guide = "none") +
+    scale_colour_manual(values = c("state" = "white", "national" = "black"),
+                      guide = "none") +
+    scale_alpha_manual(values = c(national = 0.3, state = 0.9),
+                        guide = "none") + 
+    scale_x_discrete(limit = c(2016, 2017, 2018, 2019, 2020, 2021)) +
+    scale_y_continuous(limits = c(0, 50), breaks = seq(0, 50, by = 5)) +
+    #ggtitle("Percentage of California Physicians, NPs and PAs Working in Primary Care (2016-2020)") +
+    labs(y = "Estimate in %", x = "Year") +
+    labs(y = "Percentage of Total Workforce", x = "Year") +
+    guides(fill=guide_legend(title="")) +
+    theme(text = element_text(family = "Helvetica"),
+          axis.title.x = element_text(colour = "#636567"),
+          axis.title.y = element_text(colour = "#636567"),
+          axis.text.x = element_text(angle = 90, colour = "#636567"),
+          axis.text.y = element_text(colour = "#636567"),
+          axis.line = element_line(colour = "gray",
+                                   size = 1, linetype = "solid"),
+          plot.title = element_text(hjust = 0.5, colour = "black", size = 12, vjust = 2),
+          legend.position = "none",
+          legend.title = element_blank(),
+          legend.key = element_rect(fill = "transparent"),
+          #axis.title.y = element_text(size = 11),
+          panel.spacing = unit(0.15, "lines"),
+          strip.text.x = element_text(size = 9.5, face = "bold"),
+          plot.background = element_blank(),
+          panel.grid.major.x = element_blank(),
+          panel.grid.minor.x = element_blank(),
+          axis.ticks = element_line(colour = "gray90"),
+          panel.border = element_rect(colour = "gray90", fill = NA),
+          panel.background = element_rect(fill = "white"),
+          strip.background = element_rect(fill= "#005A9E", colour="#005A9E", size=0.5),
+          strip.text = element_text(colour = "white", face="bold", size=rel(0.8), margin = margin(3, 0, 3, 0))
+          ) 
+ggplotly(CA_8_8_cat_ind_wpc_bar_plot) %>%
+  layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 25, l = 40, r = 5)) %>%
+  #layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 30, l = 60, r = 5)) %>%
+    config(
+    toImageButtonOptions = list(
+      format = "svg",
+      filename = "CA - Figure 5, Clinician Access and Workforce",
+      width = 1000,
+      height = 500
+    )
+  )
+```
+
+##For California, plotting primary care narrow and broad training together
+```{r}
+CA_11_11_cat_ind_pc_nb <- filter(CA_US_11_11, category_indicator == "3-1-B" | category_indicator == "3-1-N")
+```
+
+```{r}
+CA_11_11_cat_ind_pc_nb$subindicator <- factor(CA_11_11_cat_ind_pc_nb$subindicator, levels = c("Broad Definition of Community Based Training", "Narrow Definition of Community Based Training"),
+                                              labels = c("Community-Based Training (Broad Definition)", "Community-Based Training (Narrow Definition)"))
+```
+
+```{r}
+facet_strip_bigger <- function(gp, size){
+  if(missing(gp)){
+    print("this function needs a facet_wrap ggplotly object")
+  }
+  if(missing(size)){
+    print("this function needs 'size' argument to be specified as integer. 80 will be introduced as default")
+    size <- 30
+  }
+  
+  n_facets <- c(1:length(gp[["x"]][["layout"]][["shapes"]]))
+  
+  for(i in n_facets){
+    if(n_facets[i] %% 2 == 0){
+      gp[["x"]][["layout"]][["shapes"]][[i]][["y0"]] <- + as.numeric(size)
+      gp[["x"]][["layout"]][["shapes"]][[i]][["y1"]] <- 0
+    }
+  }
+  
+  return(gp)
+}
+
+CA_11_11_cat_ind_pc_nb$subindicator_label <- paste(CA_11_11_cat_ind_pc_nb$subindicator)
+  
+CA_11_11_cat_ind_pc_nb$subindicator_label <- str_wrap(CA_11_11_cat_ind_pc_nb$subindicator, 80)
+```
+
+```{r fig.width = 20}
+CA_8_8_cat_ind_pc_nb_line_plot <- 
+  ggplot(CA_11_11_cat_ind_pc_nb, aes(x = year,
+                            y = value,
+                            color = subindicator,
+                            fill = subindicator,
+                            shape = average, 
+                            linetype = average,
+                            alpha = average,
+                            size = average)) +
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  #geom_area(alpha = 0.4) +
+    scale_color_manual(values = c("Community-Based Training (Broad Definition)" = "#005A9E", "Community-Based Training (Narrow Definition)" = "#009566"), 
+                       guide = "none") +
+    scale_linetype_manual(values = c(state = "solid", national = "dotted"),
+                       guide = "none") +
+    scale_shape_manual(values = c(national = 14, state = 21),
+                     guide = "none") + 
+    scale_fill_manual(values = c("Community-Based Training (Broad Definition)" = "#005A9E", "Community-Based Training (Narrow Definition)" = "#009566"),
+                       guide = "none") +
+  scale_alpha_manual(values = c(national = 0.4, state = 0.9),
+                        guide = "none") + 
+    scale_size_manual(values= c(2.5, 2.5, 2.5, 2.5)) +
+  scale_x_discrete(limit = c(2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021)) +
+  theme_igray() +
+  theme(axis.text.x = element_text(angle = 90)) + 
+  #ggtitle("Percentage of Primary Care Training (Narrow and Broad Definitions) in California (2013-2021)") +
+  labs(y = "Percentage of Total Community-Based Training", x = "Year") +
+    theme(text = element_text(family = "Helvetica"),
+          axis.title.x = element_text(colour = "#636567"),
+          axis.title.y = element_text(colour = "#636567"),
+          axis.text.x = element_text(angle = 90, colour = "#636567"),
+          axis.text.y = element_text(colour = "#636567"),
+          axis.line = element_line(colour = "gray",
+                                 size = 1, linetype = "solid"),
+          plot.title = element_text(hjust = 0.5, colour = "black", size = 12, vjust = 2),
+          legend.position = "none",
+          legend.title = element_blank(),
+          legend.key = element_rect(fill = "transparent"),
+          panel.spacing = unit(0.5, "lines"),
+          strip.text.x = element_text(size = 9.5, face = "bold"),
+          plot.background = element_blank(),
+          panel.grid.major.x = element_blank(),
+          panel.grid.minor.x = element_blank(),
+          axis.ticks = element_line(colour = "gray90"),
+          panel.border = element_rect(colour = "gray90", fill = NA),
+          panel.background = element_rect(fill = "white"),
+          strip.background = element_rect(fill= "#005A9E", colour="#005A9E", size=0.5),
+          strip.text = element_text(colour = "white", face="bold", size=rel(0.8), margin = margin(3, 0, 3, 0))) +
+  #facet_wrap(vars(subindicator_label), nrow = 4, ncol = 4, trim_blank = FALSE)
+  facet_grid (. ~ subindicator_label) 
+
+CA_8_8_cat_ind_pc_nb_line_plotly <- ggplotly(CA_8_8_cat_ind_pc_nb_line_plot) %>%
+  layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 25, l = 40, r = 5)) %>%
+    config(toImageButtonOptions = list(
+      format = "svg",
+      filename = "CA - Figure 6, Community-Based Training (Narrow and Broad)",
+      width = 1000,
+      height = 500
+    )
+  )
+
+CA_8_8_cat_ind_pc_nb_line_plotly
+```
+
+```{r}
+CA_11_11_cat_ind_t <- filter(CA_US_11_11, category_indicator == "3-3-H" | category_indicator == "3-3-EH" | category_indicator == "3-4-MR" | category_indicator == "3-4-PC-MR")
+
+CA_11_11_cat_ind_t$category_indicator <- recode(CA_11_11_cat_ind_t$category_indicator, `3-3-H` = "New Physicians Entering the Primary Care Workforce (Including Hospitalists)")
+CA_11_11_cat_ind_t$category_indicator <- recode(CA_11_11_cat_ind_t$category_indicator, `3-3-EH` = "New Physicians Entering the Primary Care Workforce (Excluding Hospitalists)")
+CA_11_11_cat_ind_t$category_indicator <- recode(CA_11_11_cat_ind_t$category_indicator, `3-4-MR` = "Medical Residents per 100,000")
+CA_11_11_cat_ind_t$category_indicator <- recode(CA_11_11_cat_ind_t$category_indicator, `3-4-PC-MR` = "Primary Care Medical Residents per 100,000")
+```
+
+```{r}
+CA_11_11_cat_ind_r <- filter(CA_11_11_cat_ind_t, category_indicator == "Primary Care Medical Residents per 100,000" | category_indicator == "Medical Residents per 100,000")
+CA_11_11_cat_ind_pc_mr_dumbbell <- filter(CA_11_11_cat_ind_r, category_indicator == "Primary Care Medical Residents per 100,000")
+CA_11_11_cat_ind_mr_dumbbell <- filter(CA_11_11_cat_ind_r, category_indicator == "Medical Residents per 100,000")
+```
+
+```{r}
+facet_strip_bigger <- function(gp, size){
+  if(missing(gp)){
+    print("this function needs a facet_wrap ggplotly object")
+  }
+  if(missing(size)){
+    print("this function needs 'size' argument to be specified as integer. 80 will be introduced as default")
+    size <- 30
+  }
+  
+  n_facets <- c(1:length(gp[["x"]][["layout"]][["shapes"]]))
+  
+  for(i in n_facets){
+    if(n_facets[i] %% 2 == 0){
+      gp[["x"]][["layout"]][["shapes"]][[i]][["y0"]] <- + as.numeric(size)
+      gp[["x"]][["layout"]][["shapes"]][[i]][["y1"]] <- 0
+    }
+  }
+  
+  return(gp)
+}
+
+CA_11_11_cat_ind_r$category_indicator_label <- paste(CA_11_11_cat_ind_r$category_indicator)
+  
+CA_11_11_cat_ind_r$category_indicator_label <- str_wrap(CA_11_11_cat_ind_r$category_indicator, 80)
+```
+
+```{r}
+CA_11_11_cat_ind_r_line_plot <- 
+  ggplot(CA_11_11_cat_ind_r, aes(x = year,
+                            y = value,
+                            color = category_indicator,
+                            fill = category_indicator,
+                            shape = average, 
+                            linetype = average,
+                            alpha = average)) +
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+  scale_x_discrete(limit = c(2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021)) +
+  scale_y_continuous(limits = c(0, 300), breaks = seq(0, 300, by = 50)) +
+  #geom_area(alpha = 0.4) +
+  scale_color_manual(values = c(`Medical Residents per 100,000` = "#005A9E", `Primary Care Medical Residents per 100,000` = "#009566"),
+                    guide = "none") +
+  scale_fill_manual(values = c(`Medical Residents per 100,000` = "#005A9E", `Primary Care Medical Residents per 100,000` = "#009566"),
+                    guide = "none") +
+  scale_shape_manual(values = c(national = 14, state = 21),
+                     guide = "none") + 
+  scale_linetype_manual(values = c(national = "dotted", state = "solid"),
+                        guide = "none") +   
+  scale_alpha_manual(values = c(national = 0.4, state = 0.9),
+                        guide = "none") + 
+  theme_igray() +
+  #ggtitle("Primary Care Training and Workforce in California (2012-2021)") +
+  labs(y = "Physician Supply per 100,000", x = "Year") +
+    theme(text = element_text(family = "Helvetica"),
+          axis.title.x = element_text(colour = "#636567"),
+          axis.title.y = element_text(colour = "#636567"),
+          axis.text.x = element_text(angle = 90, colour = "#636567"),
+          axis.text.y = element_text(colour = "#636567"),
+          axis.line = element_line(colour = "gray",
+                                   size = 1, linetype = "solid"),
+          plot.title = element_text(hjust = 0.5, colour = "black", size = 12, vjust = 2),
+          legend.position = "none",
+          legend.title = element_blank(),
+          legend.key = element_rect(fill = "transparent"),
+          #axis.title.y = element_text(size = 11),
+          panel.spacing = unit(0.2, "lines"),
+          strip.text.x = element_text(size = 9.5, face = "bold"),
+          plot.background = element_blank(),
+          panel.grid.major.x = element_blank(),
+          panel.grid.minor.x = element_blank(),
+          axis.ticks = element_line(colour = "gray90"),
+          panel.border = element_rect(colour = "gray90", fill = NA),
+          panel.background = element_rect(fill = "white"),
+          strip.background = element_rect(fill= "#005A9E", colour="#005A9E", size=0.5),
+          strip.text = element_text(colour = "white", face="bold", size=rel(0.8), margin = margin(3, 0, 3, 0))) +
+  #facet_wrap(~category_indicator_label, scales = "free_y") +
+  #facet_wrap2(vars(category_indicator_label), nrow = 1, ncol = 4, trim_blank = FALSE)
+  facet_grid (. ~ category_indicator_label) 
+
+CA_11_11_cat_ind_r_line_plot %>%
+  ggplotly() %>%
+  layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 25, l = 40, r = 5)) %>%
+  config(toImageButtonOptions = list(
+      format = "svg",
+      filename = "CA - Figure 7, Physician Supply",
+      width = 1000,
+      height = 500
+    )
+  )
+```
+
+```{r}
+CA_11_11_cat_ind_nhpc <- filter(CA_11_11_cat_ind_t, category_indicator == "New Physicians Entering the Primary Care Workforce (Including Hospitalists)" | category_indicator == "New Physicians Entering the Primary Care Workforce (Excluding Hospitalists)")
+CA_11_11_cat_ind_np_ih_dumbbell <- filter(CA_11_11_cat_ind_nhpc, category_indicator == "New Physicians Entering the Primary Care Workforce (Including Hospitalists)")
+CA_11_11_cat_ind_np_eh_dumbbell <- filter(CA_11_11_cat_ind_nhpc, category_indicator == "New Physicians Entering the Primary Care Workforce (Excluding Hospitalists)")
+```
+
+```{r}
+facet_strip_bigger <- function(gp, size){
+  if(missing(gp)){
+    print("this function needs a facet_wrap ggplotly object")
+  }
+  if(missing(size)){
+    print("this function needs 'size' argument to be specified as integer. 80 will be introduced as default")
+    size <- 30
+  }
+  
+  n_facets <- c(1:length(gp[["x"]][["layout"]][["shapes"]]))
+  
+  for(i in n_facets){
+    if(n_facets[i] %% 2 == 0){
+      gp[["x"]][["layout"]][["shapes"]][[i]][["y0"]] <- + as.numeric(size)
+      gp[["x"]][["layout"]][["shapes"]][[i]][["y1"]] <- 0
+    }
+  }
+  
+  return(gp)
+}
+
+CA_11_11_cat_ind_nhpc$category_indicator_label <- paste(CA_11_11_cat_ind_nhpc$category_indicator)
+  
+CA_11_11_cat_ind_nhpc$category_indicator_label <- str_wrap(CA_11_11_cat_ind_nhpc$category_indicator, 60)
+```
+
+```{r}
+CA_11_11_cat_ind_nhpc_line_plot <- 
+  ggplot(CA_11_11_cat_ind_nhpc, aes(x = year,
+                            y = value,
+                            color = category_indicator,
+                            fill = category_indicator,
+                            shape = average, 
+                            linetype = average,
+                            alpha = average)) +
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+  scale_x_discrete(limit = c(2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021)) +
+  scale_y_continuous(limits = c(0, 50), breaks = seq(0, 50, by = 5)) +
+  #geom_area(alpha = 0.4) +
+  scale_color_manual(values = c(`New Physicians Entering the Primary Care Workforce (Including Hospitalists)` = "#009566", `New Physicians Entering the Primary Care Workforce (Excluding Hospitalists)` = "#005A9E"),
+                    guide = "none") +
+  scale_fill_manual(values = c(`New Physicians Entering the Primary Care Workforce (Including Hospitalists)` = "#009566", `New Physicians Entering the Primary Care Workforce (Excluding Hospitalists)` = "#005A9E"),
+                    guide = "none") +
+  scale_shape_manual(values = c(national = 14, state = 21),
+                     guide = "none") + 
+  scale_linetype_manual(values = c(national = "dotted", state = "solid"),
+                        guide = "none") +   
+  scale_alpha_manual(values = c(national = 0.4, state = 0.9),
+                        guide = "none") + 
+  #scale_y_continuous(limits = c(20, 70)) + 
+  theme_igray() +
+  theme(axis.text.x = element_text(angle = 90)) + 
+  #ggtitle("Primary Care Training and Workforce in California (2012-2021)") +
+  labs(y = "Percentage of New Physician Workforce", x = "Year") +
+    theme(text = element_text(family = "Helvetica"),
+          axis.title.x = element_text(colour = "#636567"),
+          axis.title.y = element_text(colour = "#636567"),
+          axis.text.x = element_text(angle = 90, colour = "#636567"),
+          axis.text.y = element_text(colour = "#636567"),
+          axis.line = element_line(colour = "gray",
+                                   size = 1, linetype = "solid"),
+          plot.title = element_text(hjust = 0.5, colour = "black", size = 12, vjust = 2),
+          legend.position = "none",
+          legend.title = element_blank(),
+          legend.key = element_rect(fill = "transparent"),
+          #axis.title.y = element_text(size = 11),
+          panel.spacing = unit(0.2, "lines"),
+          strip.text.x = element_text(size = 9.5, face = "bold"),
+          plot.background = element_blank(),
+          panel.grid.major.x = element_blank(),
+          panel.grid.minor.x = element_blank(),
+          axis.ticks = element_line(colour = "gray90"),
+          panel.border = element_rect(colour = "gray90", fill = NA),
+          panel.background = element_rect(fill = "white"),
+          strip.background = element_rect(fill= "#005A9E", colour="#005A9E", size=0.5),
+          strip.text = element_text(colour = "white", face="bold", size=rel(0.8), margin = margin(9, 0, 9, 0))) +
+  #facet_wrap(~category_indicator_label, scales = "free_y") +
+  #facet_wrap2(vars(category_indicator_label), nrow = 1, ncol = 4, trim_blank = FALSE)
+  facet_grid (. ~ category_indicator_label) 
+
+CA_11_11_cat_ind_nhpc_line_plot %>%
+  ggplotly() %>%
+  layout(margin = list(t = 42, l = 45, r = 5)) %>%
+  config(toImageButtonOptions = list(
+      format = "svg",
+      filename = "CA - Figure 8, New Physician Workforce",
+      width = 1000,
+      height = 500
+    )
+  )
+```
+
+```{r}
+US_5_12 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'US')
+US_5_12 <- subset(US_11_11, US_11_11$category_indicator != '1-4')
+US_5_12 <- tibble::rowid_to_column(US_5_12, "index")
+names(US_5_12)[10] <- "national_value"
+US_5_12 <- subset(US_5_12, select = -c(average))
+
+CA_5_12 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'CA')
+CA_5_12 <- tibble::rowid_to_column(CA_5_12, "index")
+CA_US_5_12 <- merge(x = CA_5_12, y = US_5_12[ , c("index", "national_value")], by = "index", all.x=TRUE)
+```
+
+```{r}
+CA_5_12_cat_ind_percent_dollar <- filter(CA_US_5_12, category_indicator == "5-1-D" | category_indicator == "5-1-P")
+```
+
+```{r}
+CA_5_12_cat_ind_percent_dollar$state_dollar_value <- with(CA_5_12_cat_ind_percent_dollar, ifelse(subindicator == "Dollars", state_value, NA))
+CA_5_12_cat_ind_percent_dollar$national_dollar_value <- with(CA_5_12_cat_ind_percent_dollar, ifelse(subindicator == "Dollars", national_value, NA))
+
+CA_5_12_cat_ind_percent_dollar$state_percent_value <- with(CA_5_12_cat_ind_percent_dollar, ifelse(subindicator == "Percent", state_value, NA))
+CA_5_12_cat_ind_percent_dollar$national_percent_value <- with(CA_5_12_cat_ind_percent_dollar, ifelse(subindicator == "Percent", national_value, NA))
+
+CA_5_12_cat_ind_percent_dollar = subset(CA_5_12_cat_ind_percent_dollar, select = -c(state_value, national_value))
+```
+
+```{r}
+CA_5_12_cat_ind_dollar <- filter(CA_US_5_12, category == 5 & subindicator == "Dollars")
+colnames(CA_5_12_cat_ind_dollar)
+CA_5_12_cat_ind_dollar <- CA_5_12_cat_ind_dollar %>% relocate(national_value, .after = state_value)
+
+names(CA_5_12_cat_ind_dollar)[1] <- "index"
+names(CA_5_12_cat_ind_dollar)[2] <- "category"
+names(CA_5_12_cat_ind_dollar)[3] <- "indicator"
+names(CA_5_12_cat_ind_dollar)[4] <- "category_indicator"
+names(CA_5_12_cat_ind_dollar)[5] <- "subindicator"
+names(CA_5_12_cat_ind_dollar)[6] <- "geography"
+names(CA_5_12_cat_ind_dollar)[7] <- "state"
+names(CA_5_12_cat_ind_dollar)[8] <- "state_fips"
+names(CA_5_12_cat_ind_dollar)[9] <- "year"
+#names(CA_5_12_cat_ind_dollar)[10] <- "year_flag"
+names(CA_5_12_cat_ind_dollar)[10] <- "state_dollar_value"
+names(CA_5_12_cat_ind_dollar)[11] <- "national_dollar_value"
+#names(CA_5_12_cat_ind_dollar)[13] <- "state_dollar_label"
+#names(CA_5_12_cat_ind_dollar)[14] <- "national_dollar_label"
+names(CA_5_12_cat_ind_dollar)[12] <- "unit"
+```
+
+```{r}
+CA_5_12_cat_ind_percent <- filter(CA_US_5_12, category == 5 & subindicator == "Percent")
+colnames(CA_5_12_cat_ind_percent)
+CA_5_12_cat_ind_percent <- CA_5_12_cat_ind_percent %>% relocate(national_value, .after = state_value)
+
+names(CA_5_12_cat_ind_percent)[1] <- "index"
+names(CA_5_12_cat_ind_percent)[2] <- "category"
+names(CA_5_12_cat_ind_percent)[3] <- "indicator"
+names(CA_5_12_cat_ind_percent)[4] <- "category_indicator"
+names(CA_5_12_cat_ind_percent)[5] <- "subindicator"
+names(CA_5_12_cat_ind_percent)[6] <- "geography"
+names(CA_5_12_cat_ind_percent)[7] <- "state"
+names(CA_5_12_cat_ind_percent)[8] <- "state_fips"
+names(CA_5_12_cat_ind_percent)[9] <- "year"
+#names(CA_5_12_cat_ind_percent)[10] <- "year_flag"
+names(CA_5_12_cat_ind_percent)[10] <- "state_percent_value"
+names(CA_5_12_cat_ind_percent)[11] <- "national_percent_value"
+#names(CA_5_12_cat_ind_percent[13] <- "state_percent_label"
+#names(CA_5_12_cat_ind_percent)[14] <- "national_percent_label"
+names(CA_5_12_cat_ind_percent)[12] <- "unit"
+```
+
+```{r}
+CA_5_12_cat_ind_investment <- merge(x = CA_5_12_cat_ind_dollar[, c("year", "category", "indicator", "state_dollar_value", "national_dollar_value")], y = CA_5_12_cat_ind_percent[, c("year", "state", "state_fips", "state_percent_value", "national_percent_value")], by = "year")
+```
+
+```{r}
+CA_5_12_cat_ind_investment["state_dollar_value"][is.na(CA_5_12_cat_ind_investment["state_dollar_value"])] <- 0
+CA_5_12_cat_ind_investment["state_percent_value"][is.na(CA_5_12_cat_ind_investment["state_percent_value"])] <- 0
+```
+
+```{r}
+CA_11_11_cat_ind_percent_plot <- 
+  ggplot(data = CA_5_12_cat_ind_investment, aes(x = year)) + 
+  #geom_bar(aes(y = state_dollar_value/1000000), width = 0.3, stat = "identity", alpha = 1.0, position = "dodge", fill = "dodgerblue3") +
+  #geom_bar(aes(y = national_dollar_value/1000000), width = 0.3, stat = "identity", alpha = 0.5, position = "dodge", fill = "dodgerblue3") +
+  #geom_text(aes(y = state_dollar_value/1000000, label = round(state_dollar_value/1000000, 1)), position = position_dodge(width = 0.3), vjust = -0.5, fontface = 'bold', size = 3) +
+  #geom_text(aes(y = national_dollar_value/1000000, label = round(national_dollar_value/1000000, 1)), position = position_dodge(width = 0.3), vjust = -0.5, fontface = 'bold', color = "darkgray", size = 3) +
+  #geom_line(aes(x = year, y = state_percent_value * max(state_dollar_value/1000000), group = 1), stat = "identity", color = "gold", size = 2) +
+  #geom_line(aes(x = year, y = national_percent_value * max(national_dollar_value/1000000), group = 1), stat = "identity", color = "gold", linetype = "dotdash", alpha = 0.5, size = 2) +
+  geom_line(aes(x = year, y = state_percent_value, group = 1), stat = "identity", color = "#005A9E", size = 1) +
+  geom_line(aes(x = year, y = national_percent_value, group = 1), stat = "identity", color = "#005A9E", linetype = "dashed", alpha = 0.5, size = 1) +
+  #ylim(0, 1) + 
+  #scale_y_continuous(breaks = seq(0.0, 1.0, by = 0.1), labels = scales::label_dollar(suffix = "%", prefix = "")) +
+  scale_y_continuous(limits = c(0, 4), breaks = seq(0, 4, by = 0.4)) +
+  #scale_y_continuous(labels = scales::label_dollar(suffix = "%", prefix = "")) + 
+  #scale_y_continuous(sec.axis = sec_axis(~./max(CA_5_12_cat_ind_investment$national_dollar_value/1000000), labels = scales::label_dollar(suffix = "%", prefix = ""), name = "NIH Investment in Primary Care as Percentage of NIH Total")) +
+  scale_color_manual("", values = c("Percentage of NIH Total" = "#005A9E")) +
+  #scale_fill_manual("", values = c("Investment (Millions)" = "dodgerblue3")) +
+  #ggtitle("California NIH Investment in Primary Care as a Percentage of Total Funding (2017-2021)") +
+  labs(x = "Year", y = "Percentage of Federal Investment in Primary Care") +
+  theme_igray() +
+  #guides(fill=guide_legend(title="")) +
+    guides(fill=guide_legend(title="")) +
+      theme(text = element_text(family = "Helvetica"),
+            axis.title.x = element_text(colour = "#636567"),
+            axis.title.y = element_text(colour = "#636567"),
+            axis.text.x = element_text(colour = "#636567"),
+            axis.text.y = element_text(colour = "#636567"),
+            axis.line = element_line(colour = "gray",
+                                     size = 1, linetype = "solid"),
+            legend.position = "none",
+            legend.title = element_blank(),
+            legend.key = element_rect(fill = "transparent"),
+            strip.background = element_blank(),
+            plot.background = element_blank(),
+            panel.grid.major.x = element_blank(),
+            panel.grid.minor.x = element_blank(),
+            axis.ticks = element_line(colour = "gray90"),
+            panel.border = element_rect(colour = "gray90", fill = NA),
+            panel.background = element_rect(fill = "white"))
+
+#CA_11_11_cat_ind_percent_plot
+
+ggplotly(CA_11_11_cat_ind_percent_plot) %>% 
+    layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 10, l = 60)) %>%
+    config(toImageButtonOptions = list(
+      format = "svg",
+      filename = "CA - Figure 9, Research (Percent Funding and Investment)",
+      width = 1000,
+      height = 500
+    )
+  )
+```
+
+```{r}
+CA_11_11_cat_ind_dollar_plot <- 
+  ggplot(data = CA_5_12_cat_ind_investment, aes(x = year)) + 
+  geom_bar(aes(y = state_dollar_value/1000000), width = 0.3, stat = "identity", alpha = 1.0, position = "dodge", fill = "#005A9E") +
+  geom_bar(aes(y = national_dollar_value/1000000), width = 0.3, stat = "identity", alpha = 0.5, position = "dodge", fill = "#005A9E") +
+  geom_text(aes(y = state_dollar_value/1000000, label = round(state_dollar_value/1000000, 1)), position = position_dodge(width = 0.3), vjust = -0.5, fontface = 'bold', size = 3) +
+  geom_text(aes(y = national_dollar_value/1000000, label = round(national_dollar_value/1000000, 1)), position = position_dodge(width = 0.3), vjust = -0.5, fontface = 'bold', color = "darkgray", size = 3) +
+  scale_y_continuous(labels = scales::label_dollar(suffix = "", prefix = "$")) +
+  #geom_line(aes(x = year, y = state_percent_value * max(state_dollar_value/1000000), group = 1), stat = "identity", color = "gold", size = 2) +
+  #geom_line(aes(x = year, y = national_percent_value * max(national_dollar_value/1000000), group = 1), stat = "identity", color = "gold", linetype = "dotdash", alpha = 0.5, size = 2) +
+  #geom_line(aes(x = year, y = state_percent_value, group = 1), stat = "identity", color = "dodgerblue3", size = 2) +
+  #geom_line(aes(x = year, y = national_percent_value, group = 1), stat = "identity", color = "dodgerblue3", linetype = "dotdash", alpha = 0.5, size = 2) +
+  #ylim(0, 1) + 
+  #scale_y_continuous(breaks = seq(0.0, 1.0, by = 0.1), labels = scales::label_dollar(suffix = "%", prefix = "")) +
+  #ylim(0, 1) + 
+  #scale_y_continuous(labels = scales::label_dollar(suffix = "%", prefix = "")) + 
+  #scale_y_continuous(sec.axis = sec_axis(~./max(CA_5_12_cat_ind_investment$national_dollar_value/1000000), labels = scales::label_dollar(suffix = "%", prefix = ""), name = "NIH Investment in Primary Care as Percentage of NIH Total")) +
+  scale_color_manual("", values = c("Percentage of NIH Total" = "#005A9E")) +
+  #scale_fill_manual("", values = c("Investment (Millions)" = "dodgerblue3")) +
+  #ggtitle("California NIH Investment in Primary Care (Millions of Dollars) of Total Funding (2017-2021)") +
+  labs(x = "Year", y = "Federal Investment in Primary Care (Millions)") +
+  theme_igray() +
+  #guides(fill=guide_legend(title="")) +
+    guides(fill=guide_legend(title="")) +
+      theme(text = element_text(family = "Barlow"),
+            axis.title.x = element_text(colour = "#636567"),
+            axis.title.y = element_text(colour = "#636567"),
+            axis.text.x = element_text(colour = "#636567"),
+            axis.text.y = element_text(colour = "#636567"),
+            axis.line = element_line(colour = "gray",
+                                     size = 1, linetype = "solid"),
+            legend.position = "none",
+            legend.title = element_blank(),
+            legend.key = element_rect(fill = "transparent"),
+            strip.background = element_blank(),
+            plot.background = element_blank(),
+            panel.grid.major.x = element_blank(),
+            panel.grid.minor.x = element_blank(),
+            axis.ticks = element_line(colour = "gray90"),
+            panel.border = element_rect(colour = "gray90", fill = NA),
+            panel.background = element_rect(fill = "white"))
+
+CA_11_11_cat_ind_dollar_plot
+
+##setwd("K:/RGCwork/PC_scorecard/State Fact Sheets/Figures in SVG Format/California")
+
+##ggsave(file = "CA - Figure 9, Research (Dollar Funding and Investment).svg", plot = CA_8_8_cat_ind_dollar_plot, width=9, height=6)
+```
+
+```{r}
+CA_11_11_cat_ind_percent_plotly <- ggplotly(CA_11_11_cat_ind_percent_plot) #%>%
+
+CA_11_11_cat_ind_dollar_plotly <- ggplotly(CA_11_11_cat_ind_dollar_plot) #%>%
+
+CA_11_11_cat_ind_research_plots <- subplot(CA_11_11_cat_ind_percent_plotly, CA_11_11_cat_ind_dollar_plot, margin = 0.05) #%>%
+
+CA_11_11_cat_ind_research_plots  
+```
+
+##Filtering data for Colorado
+```{r}
+CO_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'CO')
+CO_11_11$average <- "state"
+names(CO_11_11)[9] <- "value"
+names(CO_11_11)[11] <- "average"
+CO_US_11_11 <- rbind(CO_11_11, US_11_11)
+```
+
+##Filtering data for Connecticut
+```{r}
+CT_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'CT')
+CT_11_11$average <- "state"
+names(CT_11_11)[9] <- "value"
+names(CT_11_11)[11] <- "average"
+CT_US_11_11 <- rbind(CT_11_11, US_11_11)
+```
+
+##Filtering data for DC
+```{r}
+DC_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'DC')
+DC_11_11$average <- "state"
+names(DC_11_11)[9] <- "value"
+names(DC_11_11)[11] <- "average"
+DC_US_11_11 <- rbind(DC_11_11, US_11_11)
+```
+
+##Filtering data for Delaware
+```{r}
+DE_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'DE')
+DE_11_11$average <- "state"
+names(DE_11_11)[9] <- "value"
+names(DE_11_11)[11] <- "average"
+DE_US_11_11 <- rbind(DE_11_11, US_11_11)
+```
+
+##FIltering data for Florida
+```{r}
+FL_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'FL')
+FL_11_11$average <- "state"
+names(FL_11_11)[9] <- "value"
+names(FL_11_11)[11] <- "average"
+FL_US_11_11 <- rbind(FL_11_11, US_11_11)
+```
+
+##Filtering data for Georgia
+```{r}
+GA_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'GA')
+GA_11_11$average <- "state"
+names(GA_11_11)[9] <- "value"
+names(GA_11_11)[11] <- "average"
+GA_US_11_11 <- rbind(GA_11_11, US_11_11)
+```
+
+##Filtering data for Hawaii
+```{r}
+HI_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'HI')
+HI_11_11$average <- "state"
+names(HI_11_11)[9] <- "value"
+names(HI_11_11)[11] <- "average"
+HI_US_11_11 <- rbind(HI_11_11, US_11_11)
+```
+
+##Filtering data for Iowa
+```{r}
+IA_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'IA')
+IA_11_11$average <- "state"
+names(IA_11_11)[9] <- "value"
+names(IA_11_11)[11] <- "average"
+IA_US_11_11 <- rbind(IA_11_11, US_11_11)
+```
+
+##Filtering data for Idaho
+```{r}
+ID_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'ID')
+ID_11_11$average <- "state"
+names(ID_11_11)[9] <- "value"
+names(ID_11_11)[11] <- "average"
+ID_US_11_11 <- rbind(ID_11_11, US_11_11)
+```
+
+##Filtering data for Illinois
+```{r}
+IL_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'IL')
+IL_11_11$average <- "state"
+names(IL_11_11)[9] <- "value"
+names(IL_11_11)[11] <- "average"
+IL_US_11_11 <- rbind(IL_11_11, US_11_11)
+```
+
+##Filtering data for Indiana
+```{r}
+IN_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'IN')
+IN_11_11$average <- "state"
+names(IN_11_11)[9] <- "value"
+names(IN_11_11)[11] <- "average"
+IN_US_11_11 <- rbind(IN_11_11, US_11_11)
+```
+
+##Filtering data for Kansas
+```{r}
+KS_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'KS')
+KS_11_11$average <- "state"
+names(KS_11_11)[9] <- "value"
+names(KS_11_11)[11] <- "average"
+KS_US_11_11 <- rbind(KS_11_11, US_11_11)
+```
+
+##Filtering data for Kentucky
+```{r}
+KY_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'KY')
+KY_11_11$average <- "state"
+names(KY_11_11)[9] <- "value"
+names(KY_11_11)[11] <- "average"
+KY_US_11_11 <- rbind(KY_11_11, US_11_11)
+```
+
+##Filtering data for Louisiana
+```{r}
+LA_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'LA')
+LA_11_11$average <- "state"
+names(LA_11_11)[9] <- "value"
+names(LA_11_11)[11] <- "average"
+LA_US_11_11 <- rbind(LA_11_11, US_11_11)
+```
+
+##Filtering data for Massachusetts
+```{r}
+MA_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'MA')
+MA_11_11$average <- "state"
+names(MA_11_11)[9] <- "value"
+names(MA_11_11)[11] <- "average"
+MA_US_11_11 <- rbind(MA_11_11, US_11_11)
+```
+
+##Filtering data for Maryland
+```{r}
+MD_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'MD')
+MD_11_11$average <- "state"
+names(MD_11_11)[9] <- "value"
+names(MD_11_11)[11] <- "average"
+MD_US_11_11 <- rbind(MD_11_11, US_11_11)
+```
+
+##Filtering data for Maine
+```{r}
+ME_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'ME')
+ME_11_11$average <- "state"
+names(ME_11_11)[9] <- "value"
+names(ME_11_11)[11] <- "average"
+ME_US_11_11 <- rbind(ME_11_11, US_11_11)
+```
+
+##Filtering data for Michigan
+```{r}
+MI_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'MI')
+MI_11_11$average <- "state"
+names(MI_11_11)[9] <- "value"
+names(MI_11_11)[11] <- "average"
+MI_US_11_11 <- rbind(MI_11_11, US_11_11)
+```
+
+##Filtering data for Minnesota
+```{r}
+MN_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'MN')
+MN_11_11$average <- "state"
+names(MN_11_11)[9] <- "value"
+names(MN_11_11)[11] <- "average"
+MN_US_11_11 <- rbind(MN_11_11, US_11_11)
+```
+
+##Filtering data for Missouri
+```{r}
+MO_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'MO')
+MO_11_11$average <- "state"
+names(MO_11_11)[9] <- "value"
+names(MO_11_11)[11] <- "average"
+MO_US_11_11 <- rbind(MO_11_11, US_11_11)
+```
+
+##Filtering data for Mississippi
+```{r}
+MS_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'MS')
+MS_11_11$average <- "state"
+names(MS_11_11)[9] <- "value"
+names(MS_11_11)[11] <- "average"
+MS_US_11_11 <- rbind(MS_11_11, US_11_11)
+```
+
+##Ftilering data for Montana
+```{r}
+MT_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'MT')
+MT_11_11$average <- "state"
+names(MT_11_11)[9] <- "value"
+names(MT_11_11)[11] <- "average"
+MT_US_11_11 <- rbind(MT_11_11, US_11_11)
+```
+
+##Filtering data for North Carolina
+```{r}
+NC_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'NC')
+NC_11_11$average <- "state"
+names(NC_11_11)[9] <- "value"
+names(NC_11_11)[11] <- "average"
+NC_US_11_11 <- rbind(NC_11_11, US_11_11)
+```
+
+##Filtering data for North Dakota
+```{r}
+ND_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'ND')
+ND_11_11$average <- "state"
+names(ND_11_11)[9] <- "value"
+names(ND_11_11)[11] <- "average"
+ND_US_11_11 <- rbind(ND_11_11, US_11_11)
+```
+
+##Filtering data for Nebraska
+```{r}
+NE_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'NE')
+NE_11_11$average <- "state"
+names(NE_11_11)[9] <- "value"
+names(NE_11_11)[11] <- "average"
+NE_US_11_11 <- rbind(NE_11_11, US_11_11)
+```
+
+##Filtering data for New Hampshire
+```{r}
+NH_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'NH')
+NH_11_11$average <- "state"
+names(NH_11_11)[9] <- "value"
+names(NH_11_11)[11] <- "average"
+NH_US_11_11 <- rbind(NH_11_11, US_11_11)
+```
+
+##Filtering data for New Jersey
+```{r}
+NJ_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'NJ')
+NJ_11_11$average <- "state"
+names(NJ_11_11)[9] <- "value"
+names(NJ_11_11)[11] <- "average"
+NJ_US_11_11 <- rbind(NJ_11_11, US_11_11)
+```
+
+##Filtering data for New Mexico
+```{r}
+NM_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'NM')
+NM_11_11$average <- "state"
+names(NM_11_11)[9] <- "value"
+names(NM_11_11)[11] <- "average"
+NM_US_11_11 <- rbind(NM_11_11, US_11_11)
+```
+
+##Filtering data for Nevada
+```{r}
+NV_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'NV')
+NV_11_11$average <- "state"
+names(NV_11_11)[9] <- "value"
+names(NV_11_11)[11] <- "average"
+NV_US_11_11 <- rbind(NV_11_11, US_11_11)
+```
+
+##Filtering data for New York
+```{r}
+NY_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'NY')
+NY_11_11$average <- "state"
+names(NY_11_11)[9] <- "value"
+names(NY_11_11)[11] <- "average"
+NY_US_11_11 <- rbind(NY_11_11, US_11_11)
+```
+
+##Filtering data for Ohio
+```{r}
+OH_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'OH')
+OH_11_11$average <- "state"
+names(OH_11_11)[9] <- "value"
+names(OH_11_11)[11] <- "average"
+OH_US_11_11 <- rbind(OH_11_11, US_11_11)
+```
+
+##Filtering data for Oklahoma
+```{r}
+OK_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'OK')
+OK_11_11$average <- "state"
+names(OK_11_11)[9] <- "value"
+names(OK_11_11)[11] <- "average"
+OK_US_11_11 <- rbind(OK_11_11, US_11_11)
+```
+
+##Filtering data for Oregon
+```{r}
+OR_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'OR')
+OR_11_11$average <- "state"
+names(OR_11_11)[9] <- "value"
+names(OR_11_11)[11] <- "average"
+OR_US_11_11 <- rbind(OR_11_11, US_11_11)
+```
+
+##Filtering data for Pennsylvania
+```{r}
+PA_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'PA')
+PA_11_11$average <- "state"
+names(PA_11_11)[9] <- "value"
+names(PA_11_11)[11] <- "average"
+PA_US_11_11 <- rbind(PA_11_11, US_11_11)
+```
+
+##Filtering data for Rhode Island
+```{r}
+RI_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'RI')
+RI_11_11$average <- "state"
+names(RI_11_11)[9] <- "value"
+names(RI_11_11)[11] <- "average"
+RI_US_11_11 <- rbind(RI_11_11, US_11_11)
+```
+
+```{r}
+RI_11_11_cat_ind_mua <- filter(RI_US_11_11, category_indicator == "2-3" | category_indicator == "2-4")
+
+## Recoding objectives and measures
+RI_11_11_cat_ind_mua$category_indicator <- recode(RI_11_11_cat_ind_mua$category_indicator, `2-3` = "Low SDI", 
+                                                  `2-4` = "High SDI")
+summary(RI_11_11_cat_ind_mua$category_indicator)
+################################## Not sure how to visualize this best
+```
+
+```{r}
+RI_11_11_cat_ind_mua_dumbbell <- filter(RI_11_11_cat_ind_mua, category_indicator == "High SDI")
+RI_11_11_cat_ind_non_mua_dumbbell <- filter(RI_11_11_cat_ind_mua, category_indicator == "Low SDI")
+```
+
+```{r}
+RI_11_11_cat_ind_high_sdi_dumbbell <- filter(RI_11_11_cat_ind_mua, category_indicator == "High SDI" & state == "RI")
+RI_11_11_cat_ind_low_sdi_dumbbell <- filter(RI_11_11_cat_ind_mua, category_indicator == "Low SDI" & state == "RI")
+
+names(RI_11_11_cat_ind_high_sdi_dumbbell)[9] <- "high_sdi_value"
+names(RI_11_11_cat_ind_low_sdi_dumbbell)[9] <- "low_sdi_value"
+```
+
+```{r}
+RI_11_11_cat_ind_high_sdi_dumbbell <- tibble::rowid_to_column(RI_11_11_cat_ind_high_sdi_dumbbell, "index")
+RI_11_11_cat_ind_high_sdi_dumbbell <- subset(RI_11_11_cat_ind_high_sdi_dumbbell, select = -c(average))
+
+RI_11_11_cat_ind_low_sdi_dumbbell <- tibble::rowid_to_column(RI_11_11_cat_ind_low_sdi_dumbbell, "index")
+RI_11_11_cat_ind_low_sdi_dumbbell <- subset(RI_11_11_cat_ind_low_sdi_dumbbell, select = -c(average))
+
+RI_11_11_cat_ind_sdi_dumbbell <- merge(x = RI_11_11_cat_ind_high_sdi_dumbbell, y = RI_11_11_cat_ind_low_sdi_dumbbell[ , c("index", "low_sdi_value")], by = "index", all.x=TRUE)
+
+RI_11_11_cat_ind_sdi_dumbbell <- RI_11_11_cat_ind_sdi_dumbbell %>% relocate(high_sdi_value, .after = low_sdi_value)
+```
+
+```{r}
+RI_US_11_11_cat_ind_high_sdi_dumbbell <- filter(RI_11_11_cat_ind_mua, category_indicator == "High SDI")
+RI_US_11_11_cat_ind_low_sdi_dumbbell <- filter(RI_11_11_cat_ind_mua, category_indicator == "Low SDI")
+
+names(RI_US_11_11_cat_ind_high_sdi_dumbbell)[9] <- "high_sdi_value"
+names(RI_US_11_11_cat_ind_low_sdi_dumbbell)[9] <- "low_sdi_value"
+```
+
+```{r}
+RI_US_11_11_cat_ind_high_sdi_dumbbell <- tibble::rowid_to_column(RI_US_11_11_cat_ind_high_sdi_dumbbell, "index")
+RI_US_11_11_cat_ind_high_sdi_dumbbell <- subset(RI_US_11_11_cat_ind_high_sdi_dumbbell, select = -c(average))
+
+RI_US_11_11_cat_ind_low_sdi_dumbbell <- tibble::rowid_to_column(RI_US_11_11_cat_ind_low_sdi_dumbbell, "index")
+RI_US_11_11_cat_ind_low_sdi_dumbbell <- subset(RI_US_11_11_cat_ind_low_sdi_dumbbell, select = -c(average))
+
+RI_US_11_11_cat_ind_sdi_dumbbell <- merge(x = RI_US_11_11_cat_ind_high_sdi_dumbbell, y = RI_US_11_11_cat_ind_low_sdi_dumbbell[ , c("index", "low_sdi_value")], by = "index", all.x=TRUE)
+
+RI_US_11_11_cat_ind_sdi_dumbbell <- RI_US_11_11_cat_ind_sdi_dumbbell %>% relocate(high_sdi_value, .after = low_sdi_value)
+```
+
+```{r}
+RI_US_11_11_cat_ind_mua_state_line_plot <- 
+  ggplot(RI_US_11_11_cat_ind_sdi_dumbbell, aes(x = year),
+         shape = geography) + 
+  geom_ribbon(data = RI_US_11_11_cat_ind_sdi_dumbbell[RI_US_11_11_cat_ind_sdi_dumbbell$low_sdi_value > RI_US_11_11_cat_ind_sdi_dumbbell$high_sdi_value, ], aes(x = year, ymin = low_sdi_value, ymax = high_sdi_value), fill="darkred", alpha = 0.225) +
+  geom_ribbon(data = RI_US_11_11_cat_ind_sdi_dumbbell[RI_US_11_11_cat_ind_sdi_dumbbell$low_sdi_value < RI_US_11_11_cat_ind_sdi_dumbbell$high_sdi_value, ], aes(x = year, ymin = low_sdi_value, ymax = high_sdi_value), fill="#009566", alpha = 0.225) + 
+  #geom_ribbon(aes(ymin = low_sdi_value, ymax = high_sdi_value), fill = "darkred", alpha = 0.2) +  
+  geom_line(aes(y = low_sdi_value), size = 1, color = "#009566") +
+  geom_point(aes(y = low_sdi_value), color = "#009566", size = 3) +
+  geom_line(aes(y = high_sdi_value), size = 1, color = "darkred") +
+  geom_point(aes(y = high_sdi_value), color = "darkred", size = 3) +
+  scale_x_discrete(limit = c(2016, 2017, 2018, 2019, 2020, 2021)) +
+  scale_y_continuous(limits = c(0, 300), breaks = seq(0, 300, by = 50)) +
+  scale_color_manual(values = c(`High SDI` = "darkred", `Low SDI` = "#009566"), 
+                     guide = "none") +
+  scale_fill_manual(values = c(`High SDI` = "darkred", `Low SDI` = "#009566"),
+                    guide = "none") +
+  scale_size_manual(values= c(2.5, 2.5, 2.5, 2.5)) +
+  theme_igray() +
+  #theme(axis.text.x = element_text(angle = 90)) + 
+  #ggtitle("Percentage of Primary Care Training (Narrow and Broad Definitions) in Rhode Island (2013-2021)") +
+  labs(y = "Clinicians per 100,000", x = "Year") +
+  guides(fill=guide_legend(title="")) +
+  theme(text = element_text(family = "Helvetica"),
+        axis.title.x = element_text(colour = "#636567"),
+        axis.title.y = element_text(colour = "#636567"),
+        axis.text.x = element_text(angle = 90, colour = "#636567"),
+        axis.text.y = element_text(colour = "#636567"),
+        axis.line = element_line(colour = "gray",
+                                 size = 1, linetype = "solid"),
+        plot.title = element_text(hjust = 0.5, colour = "black", size = 12, vjust = 2),
+        legend.position = "none",
+        legend.title = element_blank(),
+        legend.key = element_rect(fill = "transparent"),
+        panel.spacing = unit(0.2, "lines"),
+        strip.text.x = element_text(size = 9.5, face = "bold"),
+        plot.background = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        axis.ticks = element_line(colour = "gray90"),
+        panel.border = element_rect(colour = "gray90", fill = NA),
+        panel.background = element_rect(fill = "white"),
+        strip.background = element_rect(fill= "#005A9E", colour="#005A9E", size=0.5),
+        strip.text = element_text(colour = "white", face="bold", size=rel(0.8), margin = margin(3, 0, 3, 0))
+  ) +
+  facet_grid(cols = vars(geography))
+
+RI_US_11_11_cat_ind_mua_state_line_plotly <- ggplotly(RI_US_11_11_cat_ind_mua_state_line_plot) %>%
+  ######layout(legend = list(orientation = "h", y = -0.2)) 
+  #layout(margin = list(t = 10, l = 55)) %>%
+  layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 25, l = 50, r = 5)) %>%
+  config(toImageButtonOptions = list(
+    format = "svg",
+    filename = "RI - Figure 1, Access (SDI)",
+      width = 1000,
+      height = 500
+  )
+)
+
+RI_US_11_11_cat_ind_mua_state_line_plotly
+```
+
+```{r}
+RI_11_11_cat_ind_wpc <- filter(RI_US_11_11, category_indicator == "3-2-A" | category_indicator == "3-2-M" | category_indicator == "3-2-N" | category_indicator == "3-2-P")
+
+RI_11_11_cat_ind_wpc$subindicator <- recode(RI_11_11_cat_ind_wpc$subindicator, `All` = "All Clinicians", `Nurse Practitioners` = "Nurse Practitioners", `Physician Assistants` = "Physician Assistants", `Physicians` = "Physicians")
+
+summary(RI_11_11_cat_ind_wpc$subindicator)
+```
+
+```{r}
+RI_8_8_cat_ind_wpc_bar_plot <-
+  ggplot(RI_11_11_cat_ind_wpc, aes(x = year, 
+                                   y = value, 
+                                   fill = subindicator,
+                                   colour = average,
+                                   alpha = average)) + 
+  facet_grid (. ~ subindicator) +
+  geom_bar(width = 0.8, stat = "identity", position = position_dodge()) +
+  #coord_flip() +
+  theme_igray() +
+  scale_fill_manual(values = c("All Clinicians" = "#005A9E", "Nurse Practitioners" = "#009566", "Physician Assistants" = "#636466", "Physicians" = "#ECC857"),
+                    guide = "none") +
+  scale_colour_manual(values = c("state" = "white", "national" = "black"),
+                      guide = "none") +
+  scale_alpha_manual(values = c(national = 0.3, state = 0.9),
+                     guide = "none") + 
+  scale_x_discrete(limit = c(2016, 2017, 2018, 2019, 2020, 2021)) +
+  scale_y_continuous(limits = c(0, 50), breaks = seq(0, 50, by = 5)) +
+  #ggtitle("Percentage of Rhode Island Physicians, NPs and PAs Working in Primary Care (2016-2020)") +
+  labs(y = "Estimate in %", x = "Year") +
+  labs(y = "Percentage of Total Workforce", x = "Year") +
+  guides(fill=guide_legend(title="")) +
+  theme(text = element_text(family = "Helvetica"),
+        axis.title.x = element_text(colour = "#636567"),
+        axis.title.y = element_text(colour = "#636567"),
+        axis.text.x = element_text(angle = 90, colour = "#636567"),
+        axis.text.y = element_text(colour = "#636567"),
+        axis.line = element_line(colour = "gray",
+                                 size = 1, linetype = "solid"),
+        plot.title = element_text(hjust = 0.5, colour = "black", size = 12, vjust = 2),
+        legend.position = "none",
+        legend.title = element_blank(),
+        legend.key = element_rect(fill = "transparent"),
+        #axis.title.y = element_text(size = 11),
+        panel.spacing = unit(0.15, "lines"),
+        strip.text.x = element_text(size = 9.5, face = "bold"),
+        plot.background = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        axis.ticks = element_line(colour = "gray90"),
+        panel.border = element_rect(colour = "gray90", fill = NA),
+        panel.background = element_rect(fill = "white"),
+        strip.background = element_rect(fill= "#005A9E", colour="#005A9E", size=0.5),
+        strip.text = element_text(colour = "white", face="bold", size=rel(0.8), margin = margin(3, 0, 3, 0))
+  ) 
+ggplotly(RI_8_8_cat_ind_wpc_bar_plot) %>%
+  layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 25, l = 40, r = 5)) %>%
+  config(
+    toImageButtonOptions = list(
+      format = "svg",
+      filename = "RI - Figure 2, Clinician Access and Workforce",
+      width = 1000,
+      height = 500
+    )
+  )
+```
+
+##For Rhode Island, plotting primary care narrow and broad training together
+```{r}
+RI_11_11_cat_ind_pc_nb <- filter(RI_US_11_11, category_indicator == "3-1-B" | category_indicator == "3-1-N")
+```
+
+```{r}
+RI_11_11_cat_ind_pc_nb$subindicator <- factor(RI_11_11_cat_ind_pc_nb$subindicator, levels = c("Broad Definition of Community Based Training", "Narrow Definition of Community Based Training"),
+                                              labels = c("Community-Based Training (Broad Definition)", "Community-Based Training (Narrow Definition)"))
+```
+
+```{r}
+facet_strip_bigger <- function(gp, size){
+  if(missing(gp)){
+    print("this function needs a facet_wrap ggplotly object")
+  }
+  if(missing(size)){
+    print("this function needs 'size' argument to be specified as integer. 80 will be introduced as default")
+    size <- 30
+  }
+  
+  n_facets <- c(1:length(gp[["x"]][["layout"]][["shapes"]]))
+  
+  for(i in n_facets){
+    if(n_facets[i] %% 2 == 0){
+      gp[["x"]][["layout"]][["shapes"]][[i]][["y0"]] <- + as.numeric(size)
+      gp[["x"]][["layout"]][["shapes"]][[i]][["y1"]] <- 0
+    }
+  }
+  
+  return(gp)
+}
+
+RI_11_11_cat_ind_pc_nb$subindicator_label <- paste(RI_11_11_cat_ind_pc_nb$subindicator)
+
+RI_11_11_cat_ind_pc_nb$subindicator_label <- str_wrap(RI_11_11_cat_ind_pc_nb$subindicator, 80)
+```
+
+```{r fig.width = 20}
+RI_8_8_cat_ind_pc_nb_line_plot <- 
+  ggplot(RI_11_11_cat_ind_pc_nb, aes(x = year,
+                                     y = value,
+                                     color = subindicator,
+                                     fill = subindicator,
+                                     shape = average, 
+                                     linetype = average,
+                                     alpha = average,
+                                     size = average)) +
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  #geom_area(alpha = 0.4) +
+  scale_color_manual(values = c("Community-Based Training (Broad Definition)" = "#005A9E", "Community-Based Training (Narrow Definition)" = "#009566"), 
+                     guide = "none") +
+  scale_linetype_manual(values = c(state = "solid", national = "dotted"),
+                        guide = "none") +
+  scale_shape_manual(values = c(national = 14, state = 21),
+                     guide = "none") + 
+  scale_fill_manual(values = c("Community-Based Training (Broad Definition)" = "#005A9E", "Community-Based Training (Narrow Definition)" = "#009566"),
+                    guide = "none") +
+  scale_alpha_manual(values = c(national = 0.4, state = 0.9),
+                     guide = "none") + 
+  scale_size_manual(values= c(2.5, 2.5, 2.5, 2.5)) +
+  scale_x_discrete(limit = c(2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021)) +
+  theme_igray() +
+  theme(axis.text.x = element_text(angle = 90)) + 
+  #ggtitle("Percentage of Primary Care Training (Narrow and Broad Definitions) in Rhode Island (2013-2021)") +
+  labs(y = "Percentage of Total Community-Based Training", x = "Year") +
+  theme(text = element_text(family = "Helvetica"),
+        axis.title.x = element_text(colour = "#636567"),
+        axis.title.y = element_text(colour = "#636567"),
+        axis.text.x = element_text(angle = 90, colour = "#636567"),
+        axis.text.y = element_text(colour = "#636567"),
+        axis.line = element_line(colour = "gray",
+                                 size = 1, linetype = "solid"),
+        plot.title = element_text(hjust = 0.5, colour = "black", size = 12, vjust = 2),
+        legend.position = "none",
+        legend.title = element_blank(),
+        legend.key = element_rect(fill = "transparent"),
+        panel.spacing = unit(0.5, "lines"),
+        strip.text.x = element_text(size = 9.5, face = "bold"),
+        plot.background = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        axis.ticks = element_line(colour = "gray90"),
+        panel.border = element_rect(colour = "gray90", fill = NA),
+        panel.background = element_rect(fill = "white"),
+        strip.background = element_rect(fill= "#005A9E", colour="#005A9E", size=0.5),
+        strip.text = element_text(colour = "white", face="bold", size=rel(0.8), margin = margin(3, 0, 3, 0))) +
+  #facet_wrap2(vars(subindicator_label), nrow = 4, ncol = 4, trim_blank = FALSE)
+  facet_grid (. ~ subindicator_label) 
+
+RI_8_8_cat_ind_pc_nb_line_plotly <- ggplotly(RI_8_8_cat_ind_pc_nb_line_plot) %>%
+  layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 25, l = 40, r = 5)) %>%
+  config(toImageButtonOptions = list(
+    format = "svg",
+    filename = "RI - Figure 3, Community-Based Training (Narrow and Broad)",
+    width = 1000,
+    height = 500
+  )
+)
+
+RI_8_8_cat_ind_pc_nb_line_plotly
+```
+
+```{r}
+RI_11_11_cat_ind_t <- filter(RI_US_11_11, category_indicator == "3-3-H" | category_indicator == "3-3-EH" | category_indicator == "3-4-MR" | category_indicator == "3-4-PC-MR")
+
+RI_11_11_cat_ind_t$category_indicator <- recode(RI_11_11_cat_ind_t$category_indicator, `3-3-H` = "New Physicians Entering the Primary Care Workforce (Including Hospitalists)")
+RI_11_11_cat_ind_t$category_indicator <- recode(RI_11_11_cat_ind_t$category_indicator, `3-3-EH` = "New Physicians Entering the Primary Care Workforce (Excluding Hospitalists)")
+RI_11_11_cat_ind_t$category_indicator <- recode(RI_11_11_cat_ind_t$category_indicator, `3-4-MR` = "Medical Residents per 100,000")
+RI_11_11_cat_ind_t$category_indicator <- recode(RI_11_11_cat_ind_t$category_indicator, `3-4-PC-MR` = "Primary Care Medical Residents per 100,000")
+```
+
+```{r}
+RI_11_11_cat_ind_r <- filter(RI_11_11_cat_ind_t, category_indicator == "Primary Care Medical Residents per 100,000" | category_indicator == "Medical Residents per 100,000")
+RI_11_11_cat_ind_pc_mr_dumbbell <- filter(RI_11_11_cat_ind_r, category_indicator == "Primary Care Medical Residents per 100,000")
+RI_11_11_cat_ind_mr_dumbbell <- filter(RI_11_11_cat_ind_r, category_indicator == "Medical Residents per 100,000")
+```
+
+```{r}
+facet_strip_bigger <- function(gp, size){
+  if(missing(gp)){
+    print("this function needs a facet_wrap ggplotly object")
+  }
+  if(missing(size)){
+    print("this function needs 'size' argument to be specified as integer. 80 will be introduced as default")
+    size <- 30
+  }
+  
+  n_facets <- c(1:length(gp[["x"]][["layout"]][["shapes"]]))
+  
+  for(i in n_facets){
+    if(n_facets[i] %% 2 == 0){
+      gp[["x"]][["layout"]][["shapes"]][[i]][["y0"]] <- + as.numeric(size)
+      gp[["x"]][["layout"]][["shapes"]][[i]][["y1"]] <- 0
+    }
+  }
+  
+  return(gp)
+}
+
+RI_11_11_cat_ind_r$category_indicator_label <- paste(RI_11_11_cat_ind_r$category_indicator)
+
+RI_11_11_cat_ind_r$category_indicator_label <- str_wrap(RI_11_11_cat_ind_r$category_indicator, 80)
+```
+
+```{r}
+RI_11_11_cat_ind_r_line_plot <- 
+  ggplot(RI_11_11_cat_ind_r, aes(x = year,
+                                 y = value,
+                                 color = category_indicator,
+                                 fill = category_indicator,
+                                 shape = average, 
+                                 linetype = average,
+                                 alpha = average)) +
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+  scale_x_discrete(limit = c(2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021)) +
+  scale_y_continuous(limits = c(0, 300), breaks = seq(0, 300, by = 50)) +
+  #geom_area(alpha = 0.4) +
+  scale_color_manual(values = c(`Medical Residents per 100,000` = "#005A9E", `Primary Care Medical Residents per 100,000` = "#009566"),
+                     guide = "none") +
+  scale_fill_manual(values = c(`Medical Residents per 100,000` = "#005A9E", `Primary Care Medical Residents per 100,000` = "#009566"),
+                    guide = "none") +
+  scale_shape_manual(values = c(national = 14, state = 21),
+                     guide = "none") + 
+  scale_linetype_manual(values = c(national = "dotted", state = "solid"),
+                        guide = "none") +   
+  scale_alpha_manual(values = c(national = 0.4, state = 0.9),
+                     guide = "none") + 
+  #scale_y_continuous(limits = c(20, 70)) + 
+  theme_igray() +
+  #ggtitle("Primary Care Training and Workforce in Rhode Island (2012-2021)") +
+  labs(y = "Physician Supply per 100,000", x = "Year") +
+  theme(text = element_text(family = "Helvetica"),
+        axis.title.x = element_text(colour = "#636567"),
+        axis.title.y = element_text(colour = "#636567"),
+        axis.text.x = element_text(angle = 90, colour = "#636567"),
+        axis.text.y = element_text(colour = "#636567"),
+        axis.line = element_line(colour = "gray",
+                                 size = 1, linetype = "solid"),
+        plot.title = element_text(hjust = 0.5, colour = "black", size = 12, vjust = 2),
+        legend.position = "none",
+        legend.title = element_blank(),
+        legend.key = element_rect(fill = "transparent"),
+        #axis.title.y = element_text(size = 11),
+        panel.spacing = unit(0.2, "lines"),
+        strip.text.x = element_text(size = 9.5, face = "bold"),
+        plot.background = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        axis.ticks = element_line(colour = "gray90"),
+        panel.border = element_rect(colour = "gray90", fill = NA),
+        panel.background = element_rect(fill = "white"),
+        strip.background = element_rect(fill= "#005A9E", colour="#005A9E", size=0.5),
+        strip.text = element_text(colour = "white", face="bold", size=rel(0.8), margin = margin(3, 0, 3, 0))) +
+  #facet_wrap2(vars(category_indicator_label), nrow = 1, ncol = 4, trim_blank = FALSE)
+  facet_grid (. ~ category_indicator_label) 
+
+RI_11_11_cat_ind_r_line_plot %>%
+  ggplotly() %>%
+  layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 25, l = 40, r = 5)) %>%
+  config(toImageButtonOptions = list(
+    format = "svg",
+    filename = "RI - Figure 4, Physician Supply",
+    width = 1000,
+    height = 500
+  )
+)
+```
+
+```{r}
+RI_11_11_cat_ind_nhpc <- filter(RI_11_11_cat_ind_t, category_indicator == "New Physicians Entering the Primary Care Workforce (Including Hospitalists)" | category_indicator == "New Physicians Entering the Primary Care Workforce (Excluding Hospitalists)")
+RI_11_11_cat_ind_np_ih_dumbbell <- filter(RI_11_11_cat_ind_nhpc, category_indicator == "New Physicians Entering the Primary Care Workforce (Including Hospitalists)")
+RI_11_11_cat_ind_np_eh_dumbbell <- filter(RI_11_11_cat_ind_nhpc, category_indicator == "New Physicians Entering the Primary Care Workforce (Excluding Hospitalists)")
+```
+
+```{r}
+facet_strip_bigger <- function(gp, size){
+  if(missing(gp)){
+    print("this function needs a facet_wrap ggplotly object")
+  }
+  if(missing(size)){
+    print("this function needs 'size' argument to be specified as integer. 80 will be introduced as default")
+    size <- 30
+  }
+  
+  n_facets <- c(1:length(gp[["x"]][["layout"]][["shapes"]]))
+  
+  for(i in n_facets){
+    if(n_facets[i] %% 2 == 0){
+      gp[["x"]][["layout"]][["shapes"]][[i]][["y0"]] <- + as.numeric(size)
+      gp[["x"]][["layout"]][["shapes"]][[i]][["y1"]] <- 0
+    }
+  }
+  
+  return(gp)
+}
+
+RI_11_11_cat_ind_nhpc$category_indicator_label <- paste(RI_11_11_cat_ind_nhpc$category_indicator)
+
+RI_11_11_cat_ind_nhpc$category_indicator_label <- str_wrap(RI_11_11_cat_ind_nhpc$category_indicator, 60)
+```
+
+```{r}
+RI_11_11_cat_ind_nhpc_line_plot <- 
+  ggplot(RI_11_11_cat_ind_nhpc, aes(x = year,
+                                    y = value,
+                                    color = category_indicator,
+                                    fill = category_indicator,
+                                    shape = average, 
+                                    linetype = average,
+                                    alpha = average)) +
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+  scale_x_discrete(limit = c(2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021)) +
+  scale_y_continuous(limits = c(0, 50), breaks = seq(0, 50, by = 10)) +
+  #geom_area(alpha = 0.4) +
+  scale_color_manual(values = c(`New Physicians Entering the Primary Care Workforce (Including Hospitalists)` = "#009566", `New Physicians Entering the Primary Care Workforce (Excluding Hospitalists)` = "#005A9E"),
+                     guide = "none") +
+  scale_fill_manual(values = c(`New Physicians Entering the Primary Care Workforce (Including Hospitalists)` = "#009566", `New Physicians Entering the Primary Care Workforce (Excluding Hospitalists)` = "#005A9E"),
+                    guide = "none") +
+  scale_shape_manual(values = c(national = 14, state = 21),
+                     guide = "none") + 
+  scale_linetype_manual(values = c(national = "dotted", state = "solid"),
+                        guide = "none") +   
+  scale_alpha_manual(values = c(national = 0.4, state = 0.9),
+                     guide = "none") + 
+  #scale_y_continuous(limits = c(20, 70)) + 
+  theme_igray() +
+  theme(axis.text.x = element_text(angle = 90)) + 
+  #ggtitle("Primary Care Training and Workforce in Rhode Island (2012-2021)") +
+  labs(y = "Percentage of New Physician Workforce", x = "Year") +
+  theme(text = element_text(family = "Helvetica"),
+        axis.title.x = element_text(colour = "#636567"),
+        axis.title.y = element_text(colour = "#636567"),
+        axis.text.x = element_text(angle = 90, colour = "#636567"),
+        axis.text.y = element_text(colour = "#636567"),
+        axis.line = element_line(colour = "gray",
+                                 size = 1, linetype = "solid"),
+        plot.title = element_text(hjust = 0.5, colour = "black", size = 12, vjust = 2),
+        legend.position = "none",
+        legend.title = element_blank(),
+        legend.key = element_rect(fill = "transparent"),
+        #axis.title.y = element_text(size = 11),
+        panel.spacing = unit(0.2, "lines"),
+        strip.text.x = element_text(size = 9.5, face = "bold"),
+        plot.background = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        axis.ticks = element_line(colour = "gray90"),
+        panel.border = element_rect(colour = "gray90", fill = NA),
+        panel.background = element_rect(fill = "white"),
+        strip.background = element_rect(fill= "#005A9E", colour="#005A9E", size=0.5),
+        strip.text = element_text(colour = "white", face="bold", size=rel(0.8), margin = margin(9, 0, 9, 0))) +
+  #facet_wrap2(vars(category_indicator_label), nrow = 1, ncol = 4, trim_blank = FALSE)
+  facet_grid (. ~ category_indicator_label) 
+
+RI_11_11_cat_ind_nhpc_line_plot %>%
+  ggplotly() %>%
+  layout(margin = list(t = 42, l = 45, r = 5)) %>%
+  config(toImageButtonOptions = list(
+    format = "svg",
+    filename = "RI - Figure 5, New Physician Workforce",
+    width = 1000,
+    height = 500
+  )
+)
+```
+
+```{r}
+US_5_12 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'US')
+US_5_12 <- subset(US_11_11, US_11_11$category_indicator != '1-4')
+US_5_12 <- tibble::rowid_to_column(US_5_12, "index")
+names(US_5_12)[10] <- "national_value"
+US_5_12 <- subset(US_5_12, select = -c(average))
+
+RI_5_12 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'RI')
+RI_5_12 <- tibble::rowid_to_column(RI_5_12, "index")
+RI_US_5_12 <- merge(x = RI_5_12, y = US_5_12[ , c("index", "national_value")], by = "index", all.x=TRUE)
+```
+
+```{r}
+RI_5_12_cat_ind_percent_dollar <- filter(RI_US_5_12, category_indicator == "5-1-D" | category_indicator == "5-1-P")
+```
+
+```{r}
+RI_5_12_cat_ind_percent_dollar$state_dollar_value <- with(RI_5_12_cat_ind_percent_dollar, ifelse(subindicator == "Dollars", state_value, NA))
+RI_5_12_cat_ind_percent_dollar$national_dollar_value <- with(RI_5_12_cat_ind_percent_dollar, ifelse(subindicator == "Dollars", national_value, NA))
+
+RI_5_12_cat_ind_percent_dollar$state_percent_value <- with(RI_5_12_cat_ind_percent_dollar, ifelse(subindicator == "Percent", state_value, NA))
+RI_5_12_cat_ind_percent_dollar$national_percent_value <- with(RI_5_12_cat_ind_percent_dollar, ifelse(subindicator == "Percent", national_value, NA))
+
+RI_5_12_cat_ind_percent_dollar = subset(RI_5_12_cat_ind_percent_dollar, select = -c(state_value, national_value))
+```
+
+```{r}
+RI_5_12_cat_ind_dollar <- filter(RI_US_5_12, category == 5 & subindicator == "Dollars")
+colnames(RI_5_12_cat_ind_dollar)
+RI_5_12_cat_ind_dollar <- RI_5_12_cat_ind_dollar %>% relocate(national_value, .after = state_value)
+
+names(RI_5_12_cat_ind_dollar)[1] <- "index"
+names(RI_5_12_cat_ind_dollar)[2] <- "category"
+names(RI_5_12_cat_ind_dollar)[3] <- "indicator"
+names(RI_5_12_cat_ind_dollar)[4] <- "category_indicator"
+names(RI_5_12_cat_ind_dollar)[5] <- "subindicator"
+names(RI_5_12_cat_ind_dollar)[6] <- "geography"
+names(RI_5_12_cat_ind_dollar)[7] <- "state"
+names(RI_5_12_cat_ind_dollar)[8] <- "state_fips"
+names(RI_5_12_cat_ind_dollar)[9] <- "year"
+#names(RI_5_12_cat_ind_dollar)[10] <- "year_flag"
+names(RI_5_12_cat_ind_dollar)[10] <- "state_dollar_value"
+names(RI_5_12_cat_ind_dollar)[11] <- "national_dollar_value"
+#names(RI_5_12_cat_ind_dollar)[13] <- "state_dollar_label"
+#names(RI_5_12_cat_ind_dollar)[14] <- "national_dollar_label"
+names(RI_5_12_cat_ind_dollar)[12] <- "unit"
+```
+
+```{r}
+RI_5_12_cat_ind_percent <- filter(RI_US_5_12, category == 5 & subindicator == "Percent")
+colnames(RI_5_12_cat_ind_percent)
+RI_5_12_cat_ind_percent <- RI_5_12_cat_ind_percent %>% relocate(national_value, .after = state_value)
+
+names(RI_5_12_cat_ind_percent)[1] <- "index"
+names(RI_5_12_cat_ind_percent)[2] <- "category"
+names(RI_5_12_cat_ind_percent)[3] <- "indicator"
+names(RI_5_12_cat_ind_percent)[4] <- "category_indicator"
+names(RI_5_12_cat_ind_percent)[5] <- "subindicator"
+names(RI_5_12_cat_ind_percent)[6] <- "geography"
+names(RI_5_12_cat_ind_percent)[7] <- "state"
+names(RI_5_12_cat_ind_percent)[8] <- "state_fips"
+names(RI_5_12_cat_ind_percent)[9] <- "year"
+#names(RI_5_12_cat_ind_percent)[10] <- "year_flag"
+names(RI_5_12_cat_ind_percent)[10] <- "state_percent_value"
+names(RI_5_12_cat_ind_percent)[11] <- "national_percent_value"
+#names(RI_5_12_cat_ind_percent[13] <- "state_percent_label"
+#names(RI_5_12_cat_ind_percent)[14] <- "national_percent_label"
+names(RI_5_12_cat_ind_percent)[12] <- "unit"
+```
+
+
+```{r}
+RI_5_12_cat_ind_investment <- merge(x = RI_5_12_cat_ind_dollar[, c("year", "category", "indicator", "state_dollar_value", "national_dollar_value")], y = RI_5_12_cat_ind_percent[, c("year", "state", "state_fips", "state_percent_value", "national_percent_value")], by = "year")
+```
+
+```{r}
+RI_5_12_cat_ind_investment["state_dollar_value"][is.na(RI_5_12_cat_ind_investment["state_dollar_value"])] <- 0
+RI_5_12_cat_ind_investment["state_percent_value"][is.na(RI_5_12_cat_ind_investment["state_percent_value"])] <- 0
+```
+
+```{r}
+RI_11_11_cat_ind_percent_plot <- 
+  ggplot(data = RI_5_12_cat_ind_investment, aes(x = year)) + 
+  #geom_bar(aes(y = state_dollar_value/1000000), width = 0.3, stat = "identity", alpha = 1.0, position = "dodge", fill = "dodgerblue3") +
+  #geom_bar(aes(y = national_dollar_value/1000000), width = 0.3, stat = "identity", alpha = 0.5, position = "dodge", fill = "dodgerblue3") +
+  #geom_text(aes(y = state_dollar_value/1000000, label = round(state_dollar_value/1000000, 1)), position = position_dodge(width = 0.3), vjust = -0.5, fontface = 'bold', size = 3) +
+  #geom_text(aes(y = national_dollar_value/1000000, label = round(national_dollar_value/1000000, 1)), position = position_dodge(width = 0.3), vjust = -0.5, fontface = 'bold', color = "darkgray", size = 3) +
+  #geom_line(aes(x = year, y = state_percent_value * max(state_dollar_value/1000000), group = 1), stat = "identity", color = "gold", size = 2) +
+  #geom_line(aes(x = year, y = national_percent_value * max(national_dollar_value/1000000), group = 1), stat = "identity", color = "gold", linetype = "dotdash", alpha = 0.5, size = 2) +
+
+  geom_line(aes(x = year, y = state_percent_value, group = 1), stat = "identity", color = "#005A9E", size = 1) +
+  geom_line(aes(x = year, y = national_percent_value, group = 1), stat = "identity", color = "#005A9E", linetype = "dashed", alpha = 0.5, size = 1) +
+  #ylim(0, 1) + 
+  #scale_y_continuous(breaks = seq(0.0, 1.0, by = 0.1), labels = scales::label_dollar(suffix = "%", prefix = "")) +
+  scale_y_continuous(limits = c(0, 4), breaks = seq(0, 4, by = 0.4)) +
+  #scale_y_continuous(labels = scales::label_dollar(suffix = "%", prefix = "")) + 
+  #scale_y_continuous(sec.axis = sec_axis(~./max(RI_5_12_cat_ind_investment$national_dollar_value/1000000), labels = scales::label_dollar(suffix = "%", prefix = ""), name = "NIH Investment in Primary Care as Percentage of NIH Total")) +
+  scale_color_manual("", values = c("Percentage of NIH Total" = "#005A9E")) +
+  #scale_fill_manual("", values = c("Investment (Millions)" = "dodgerblue3")) +
+  #ggtitle("Rhode Island NIH Investment in Primary Care as a Percentage of Total Funding (2017-2021)") +
+  labs(x = "Year", y = "Percentage of Federal Investment in Primary Care") +
+  theme_igray() +
+  #guides(fill=guide_legend(title="")) +
+  guides(fill=guide_legend(title="")) +
+  theme(text = element_text(family = "Helvetica"),
+        axis.title.x = element_text(colour = "#636567"),
+        axis.title.y = element_text(colour = "#636567"),
+        axis.text.x = element_text(colour = "#636567"),
+        axis.text.y = element_text(colour = "#636567"),
+        axis.line = element_line(colour = "gray",
+                                 size = 1, linetype = "solid"),
+        legend.position = "none",
+        legend.title = element_blank(),
+        legend.key = element_rect(fill = "transparent"),
+        strip.background = element_blank(),
+        plot.background = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        axis.ticks = element_line(colour = "gray90"),
+        panel.border = element_rect(colour = "gray90", fill = NA),
+        panel.background = element_rect(fill = "white"))
+
+#RI_11_11_cat_ind_percent_plot
+
+ggplotly(RI_11_11_cat_ind_percent_plot) %>% 
+  layout(legend = list(orientation = "h", y = -0.2), margin = list(t = 10, l = 60)) %>%
+  config(toImageButtonOptions = list(
+    format = "svg",
+    filename = "RI - Figure 6, Research (Percent Funding and Investment)",
+    width = 1000,
+    height = 500
+  )
+)
+```  
+
+```{r}
+RI_11_11_cat_ind_dollar_plot <- 
+  ggplot(data = RI_5_12_cat_ind_investment, aes(x = year)) + 
+  geom_bar(aes(y = state_dollar_value/1000000), width = 0.3, stat = "identity", alpha = 1.0, position = "dodge", fill = "#005A9E") +
+  geom_bar(aes(y = national_dollar_value/1000000), width = 0.3, stat = "identity", alpha = 0.5, position = "dodge", fill = "#005A9E") +
+  geom_text(aes(y = state_dollar_value/1000000, label = round(state_dollar_value/1000000, 1)), position = position_dodge(width = 0.3), vjust = -0.5, fontface = 'bold', size = 3) +
+  geom_text(aes(y = national_dollar_value/1000000, label = round(national_dollar_value/1000000, 1)), position = position_dodge(width = 0.3), vjust = -0.5, fontface = 'bold', color = "darkgray", size = 3) +
+  scale_y_continuous(labels = scales::label_dollar(suffix = "", prefix = "$")) +
+  #geom_line(aes(x = year, y = state_percent_value * max(state_dollar_value/1000000), group = 1), stat = "identity", color = "gold", size = 2) +
+  #geom_line(aes(x = year, y = national_percent_value * max(national_dollar_value/1000000), group = 1), stat = "identity", color = "gold", linetype = "dotdash", alpha = 0.5, size = 2) +
+  #geom_line(aes(x = year, y = state_percent_value, group = 1), stat = "identity", color = "dodgerblue3", size = 2) +
+  #geom_line(aes(x = year, y = national_percent_value, group = 1), stat = "identity", color = "dodgerblue3", linetype = "dotdash", alpha = 0.5, size = 2) +
+  #ylim(0, 1) + 
+  #scale_y_continuous(breaks = seq(0.0, 1.0, by = 0.1), labels = scales::label_dollar(suffix = "%", prefix = "")) +
+  #ylim(0, 1) + 
+  #scale_y_continuous(labels = scales::label_dollar(suffix = "%", prefix = "")) + 
+  #scale_y_continuous(sec.axis = sec_axis(~./max(RI_5_12_cat_ind_investment$national_dollar_value/1000000), labels = scales::label_dollar(suffix = "%", prefix = ""), name = "NIH Investment in Primary Care as Percentage of NIH Total")) +
+  scale_color_manual("", values = c("Percentage of NIH Total" = "#005A9E")) +
+  #scale_fill_manual("", values = c("Investment (Millions)" = "dodgerblue3")) +
+  #ggtitle("Rhode Island NIH Investment in Primary Care (Millions of Dollars) of Total Funding (2017-2021)") +
+  labs(x = "Year", y = "Federal Investment in Primary Care (Millions)") +
+  theme_igray() +
+  #guides(fill=guide_legend(title="")) +
+  guides(fill=guide_legend(title="")) +
+  theme(text = element_text(family = "Helvetica"),
+        axis.title.x = element_text(colour = "#636567"),
+        axis.title.y = element_text(colour = "#636567"),
+        axis.text.x = element_text(colour = "#636567"),
+        axis.text.y = element_text(colour = "#636567"),
+        axis.line = element_line(colour = "gray",
+                                 size = 1, linetype = "solid"),
+        legend.position = "none",
+        legend.title = element_blank(),
+        legend.key = element_rect(fill = "transparent"),
+        strip.background = element_blank(),
+        plot.background = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        axis.ticks = element_line(colour = "gray90"),
+        panel.border = element_rect(colour = "gray90", fill = NA),
+        panel.background = element_rect(fill = "white"))
+
+RI_11_11_cat_ind_dollar_plot
+
+##setwd("K:/RGCwork/PC_scorecard/State Fact Sheets/Figures in SVG Format/Rhode Island")
+
+##ggsave(file = "RI - Figure 9, Research (Dollar Funding and Investment).svg", plot = RI_8_8_cat_ind_dollar_plot, width=9, height=6)
+```
+
+```{r}
+RI_11_11_cat_ind_percent_plotly <- ggplotly(RI_11_11_cat_ind_percent_plot) #%>%
+
+RI_11_11_cat_ind_dollar_plotly <- ggplotly(RI_11_11_cat_ind_dollar_plot) #%>%
+
+RI_11_11_cat_ind_research_plots <- subplot(RI_11_11_cat_ind_percent_plotly, RI_11_11_cat_ind_dollar_plot, margin = 0.05) #%>%
+
+RI_11_11_cat_ind_research_plots  
+```
+
+##Filtering data for South Carolina
+```{r}
+SC_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'SC')
+SC_11_11$average <- "state"
+names(SC_11_11)[9] <- "value"
+names(SC_11_11)[11] <- "average"
+SC_US_11_11 <- rbind(SC_11_11, US_11_11)
+```
+
+##Filtering data for South Dakota
+```{r}
+SD_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'SD')
+SD_11_11$average <- "state"
+names(SD_11_11)[9] <- "value"
+names(SD_11_11)[11] <- "average"
+SD_US_11_11 <- rbind(SD_11_11, US_11_11)
+```
+
+##Filtering data for Tennessee
+```{r}
+TN_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'TN')
+TN_11_11$average <- "state"
+names(TN_11_11)[9] <- "value"
+names(TN_11_11)[11] <- "average"
+TN_US_11_11 <- rbind(TN_11_11, US_11_11)
+```
+
+##Filtering data for Texas
+```{r}
+TX_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'TX')
+TX_11_11$average <- "state"
+names(TX_11_11)[9] <- "value"
+names(TX_11_11)[11] <- "average"
+TX_US_11_11 <- rbind(TX_11_11, US_11_11)
+```
+
+##Filtering data for Utah
+```{r}
+UT_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'UT')
+UT_11_11$average <- "state"
+names(UT_11_11)[9] <- "value"
+names(UT_11_11)[11] <- "average"
+UT_US_11_11 <- rbind(UT_11_11, US_11_11)
+```
+
+##Filtering data for Virginia
+```{r}
+VA_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'VA')
+VA_11_11$average <- "state"
+names(VA_11_11)[9] <- "value"
+names(VA_11_11)[11] <- "average"
+VA_US_11_11 <- rbind(VA_11_11, US_11_11)
+```
+
+##Filtering data for Vermont
+```{r}
+VT_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'VT')
+VT_11_11$average <- "state"
+names(VT_11_11)[9] <- "value"
+names(VT_11_11)[11] <- "average"
+VT_US_11_11 <- rbind(VT_11_11, US_11_11)
+```
+
+## Filtering data for Washington
+```{r}
+WA_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'WA')
+WA_11_11$average <- "state"
+names(WA_11_11)[9] <- "value"
+names(WA_11_11)[11] <- "average"
+WA_US_11_11 <- rbind(WA_11_11, US_11_11)
+```
+
+##Filtering data for Wisconsin
+```{r}
+WI_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'WI')
+WI_11_11$average <- "state"
+names(WI_11_11)[9] <- "value"
+names(WI_11_11)[11] <- "average"
+WI_US_11_11 <- rbind(WI_11_11, US_11_11)
+```
+
+##Filtering data for West Virginia
+```{r}
+WV_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'WV')
+WV_11_11$average <- "state"
+names(WV_11_11)[9] <- "value"
+names(WV_11_11)[11] <- "average"
+WV_US_11_11 <- rbind(WV_11_11, US_11_11)
+```
+
+##Filtering data for Wyoming
+```{r}
+WY_11_11 <- subset(pc_scorecard_estimates_wireframe_3_13, pc_scorecard_estimates_wireframe_3_13$state == 'WY')
+WY_11_11$average <- "state"
+names(WY_11_11)[9] <- "value"
+names(WY_11_11)[11] <- "average"
+WY_US_11_11 <- rbind(WY_11_11, US_11_11)
+```
